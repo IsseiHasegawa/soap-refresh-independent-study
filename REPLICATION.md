@@ -174,15 +174,16 @@ the drivers.
 
 ## Checked
 
-On 2026-12-02, in a fresh clone of this repository, in the environment above:
+On 2026-12-02, in a fresh clone of this repository (commit `03e6bf7`), in the environment above:
 
 - the tests passed (58 tests; the one that reads the preregistration document was skipped);
 - `make_r2_config.py --check` passed;
 - `analyze_r2.py --out` without `--deviation` refused, as described above; with `--deviation`,
   `compare_r2_numbers.py` printed `identical`;
+- `extra_r2.py` reproduced `results/explore_extra_2026-12-02/extra_numbers.json` byte for byte;
 - `x1_mult.py analyze` refused, as described above;
 - `make_tables.py` and `make_figures.py` left `paper/` unchanged;
-- `latexmk -pdf main.tex` built the 19-page report without warnings;
+- `latexmk -pdf main.tex` built the 22-page report without warnings;
 - `spot_check.py` re-ran the 13 jobs of seed 1000, and all 13 were identical to the committed records.
 
 `spot_check.py --all` was not run in this check. Before this repository was made, the same checks, with the analyses
