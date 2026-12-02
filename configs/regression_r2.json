@@ -1,0 +1,152 @@
+{
+ "source": "scripts/regression/make_r2_config.py from results/regression_r1 (R1_numbers.choices.json, planning_seeds.json, manipulation_check.json); decisions of docs/prereg_regression.md (section 7)",
+ "seeds": [
+  1000,
+  1179
+ ],
+ "specs": [
+  "S1",
+  "S2"
+ ],
+ "primary": "S1",
+ "taus": [
+  200,
+  600,
+  1500
+ ],
+ "alpha": 0.005,
+ "blowup": 100.0,
+ "base_lr": 0.008,
+ "lr_k": {
+  "S1": -1,
+  "S2": -1
+ },
+ "static_k": {
+  "S1|200": {
+   "A": 4,
+   "B": 2,
+   "C": 5,
+   "B_cal": 2,
+   "B_id": 2
+  },
+  "S1|600": {
+   "A": -1,
+   "B": -2,
+   "C": 0,
+   "B_cal": -2,
+   "B_id": -1
+  },
+  "S1|1500": {
+   "A": -8,
+   "B": -9,
+   "C": -8,
+   "B_cal": -9,
+   "B_id": -9
+  },
+  "S2|200": {
+   "A": 5,
+   "B": 4,
+   "C": 6,
+   "B_cal": 4,
+   "B_id": 3
+  },
+  "S2|600": {
+   "A": 2,
+   "B": 2,
+   "C": 4,
+   "B_cal": 2,
+   "B_id": 2
+  },
+  "S2|1500": {
+   "A": -7,
+   "B": -8,
+   "C": -8,
+   "B_cal": -9,
+   "B_id": -8
+  }
+ },
+ "rotation": {
+  "S1|200": {
+   "omega": 0.03,
+   "A": 4,
+   "B": 4,
+   "r1_check_passes": false
+  },
+  "S1|600": {
+   "omega": 0.03,
+   "A": 2,
+   "B": 2,
+   "r1_check_passes": false
+  },
+  "S1|1500": {
+   "omega": 0.03,
+   "A": -6,
+   "B": -7,
+   "r1_check_passes": false
+  },
+  "S2|200": {
+   "omega": 0.1,
+   "A": 3,
+   "B": 1,
+   "r1_check_passes": false
+  },
+  "S2|600": {
+   "omega": 0.1,
+   "A": 2,
+   "B": -1,
+   "r1_check_passes": false
+  },
+  "S2|1500": {
+   "omega": 0.01,
+   "A": -6,
+   "B": -7,
+   "r1_check_passes": true
+  }
+ },
+ "rotation_secondary": {
+  "S1|200": {
+   "omega": 0.01,
+   "A": 3,
+   "B": 2,
+   "r1_check_passes": true
+  },
+  "S1|600": {
+   "omega": 0.01,
+   "A": 0,
+   "B": 0,
+   "r1_check_passes": true
+  },
+  "S1|1500": {
+   "omega": 0.01,
+   "A": -5,
+   "B": -6,
+   "r1_check_passes": true
+  },
+  "S2|200": {
+   "omega": 0.03,
+   "A": 5,
+   "B": 4,
+   "r1_check_passes": true
+  },
+  "S2|600": {
+   "omega": 0.03,
+   "A": 3,
+   "B": 3,
+   "r1_check_passes": true
+  },
+  "S2|1500": null
+ },
+ "margin": {
+  "S1|200": 0.090385254802803,
+  "S1|600": 0.23224425396099582,
+  "S1|1500": 0.10184300115840451,
+  "S2|200": 0.026138315641937193,
+  "S2|600": 0.12343020829994032,
+  "S2|1500": 0.07084357377705526
+ },
+ "environment": {
+  "python": "3.10.12",
+  "torch": "2.14.1+cpu",
+  "numpy": "2.2.6"
+ }
+}

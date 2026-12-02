@@ -1,0 +1,1 @@
+Aborted attempt: the job was started in the background and was killed when the shell call ended, before any result was written. Kept as a record (rule 7). The completed run is in ../2026-11-18_factor_basis.

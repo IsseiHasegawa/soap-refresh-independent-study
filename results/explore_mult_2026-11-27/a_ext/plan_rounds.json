@@ -1,0 +1,198 @@
+[
+ {
+  "round": 1,
+  "added": {
+   "static|S1|200|B": [
+    4,
+    5
+   ],
+   "rot2|S1|200|A": [
+    5,
+    6
+   ],
+   "rot2|S1|200|B": [
+    4,
+    5
+   ],
+   "static|S1|600|A": [
+    1,
+    2
+   ],
+   "static|S1|600|C": [
+    2,
+    3
+   ],
+   "rot|S1|600|B": [
+    4,
+    5
+   ],
+   "rot2|S1|600|A": [
+    2,
+    3
+   ],
+   "rot2|S2|200|B": [
+    6,
+    7
+   ],
+   "static|S2|600|A": [
+    4,
+    5
+   ],
+   "static|S2|600|C": [
+    2,
+    1
+   ],
+   "rot|S2|600|B": [
+    1,
+    2
+   ],
+   "rot2|S2|600|A": [
+    5,
+    6
+   ],
+   "rot|S2|1500|B": [
+    -5,
+    -4
+   ]
+  },
+  "commands": [
+   {
+    "out": "results/explore_mult_2026-11-27/a_ext/r1_rot_S1_w0.03",
+    "args": [
+     "--stage",
+     "rotation",
+     "--omegas",
+     "0.03",
+     "--specs",
+     "S1",
+     "--lr",
+     "S1=0.005656854249492381",
+     "--taus",
+     "600",
+     "--arms",
+     "B",
+     "--mult-file",
+     "results/explore_mult_2026-11-27/a_ext/r1_rot_S1_w0.03.mults.json"
+    ]
+   },
+   {
+    "out": "results/explore_mult_2026-11-27/a_ext/r1_rot_S2_w0.01",
+    "args": [
+     "--stage",
+     "rotation",
+     "--omegas",
+     "0.01",
+     "--specs",
+     "S2",
+     "--lr",
+     "S2=0.005656854249492381",
+     "--taus",
+     "1500",
+     "--arms",
+     "B",
+     "--mult-file",
+     "results/explore_mult_2026-11-27/a_ext/r1_rot_S2_w0.01.mults.json"
+    ]
+   },
+   {
+    "out": "results/explore_mult_2026-11-27/a_ext/r1_rot_S2_w0.1",
+    "args": [
+     "--stage",
+     "rotation",
+     "--omegas",
+     "0.1",
+     "--specs",
+     "S2",
+     "--lr",
+     "S2=0.005656854249492381",
+     "--taus",
+     "600",
+     "--arms",
+     "B",
+     "--mult-file",
+     "results/explore_mult_2026-11-27/a_ext/r1_rot_S2_w0.1.mults.json"
+    ]
+   },
+   {
+    "out": "results/explore_mult_2026-11-27/a_ext/r1_rot2_S1_w0.01",
+    "args": [
+     "--stage",
+     "rotation",
+     "--omegas",
+     "0.01",
+     "--specs",
+     "S1",
+     "--lr",
+     "S1=0.005656854249492381",
+     "--taus",
+     "200",
+     "600",
+     "--arms",
+     "A",
+     "B",
+     "--mult-file",
+     "results/explore_mult_2026-11-27/a_ext/r1_rot2_S1_w0.01.mults.json"
+    ]
+   },
+   {
+    "out": "results/explore_mult_2026-11-27/a_ext/r1_rot2_S2_w0.03",
+    "args": [
+     "--stage",
+     "rotation",
+     "--omegas",
+     "0.03",
+     "--specs",
+     "S2",
+     "--lr",
+     "S2=0.005656854249492381",
+     "--taus",
+     "200",
+     "600",
+     "--arms",
+     "A",
+     "B",
+     "--mult-file",
+     "results/explore_mult_2026-11-27/a_ext/r1_rot2_S2_w0.03.mults.json"
+    ]
+   },
+   {
+    "out": "results/explore_mult_2026-11-27/a_ext/r1_static_S1",
+    "args": [
+     "--stage",
+     "branch",
+     "--specs",
+     "S1",
+     "--lr",
+     "S1=0.005656854249492381",
+     "--taus",
+     "200",
+     "600",
+     "--arms",
+     "A",
+     "B",
+     "C",
+     "--mult-file",
+     "results/explore_mult_2026-11-27/a_ext/r1_static_S1.mults.json"
+    ]
+   },
+   {
+    "out": "results/explore_mult_2026-11-27/a_ext/r1_static_S2",
+    "args": [
+     "--stage",
+     "branch",
+     "--specs",
+     "S2",
+     "--lr",
+     "S2=0.005656854249492381",
+     "--taus",
+     "600",
+     "--arms",
+     "A",
+     "C",
+     "--mult-file",
+     "results/explore_mult_2026-11-27/a_ext/r1_static_S2.mults.json"
+    ]
+   }
+  ]
+ }
+]

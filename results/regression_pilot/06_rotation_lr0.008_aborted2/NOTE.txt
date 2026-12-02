@@ -1,0 +1,1 @@
+Aborted attempt 2: the shell call timed out again because the faster rotation and the per-branch-point jobs had not reached the working copy (a file sync problem; commit 16b93fd describes changes that it does not contain). Four jobs finished and are kept as a record (rule 7); they are not used in the summaries.

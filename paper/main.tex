@@ -1,0 +1,58 @@
+\documentclass[10pt]{article}
+%\usepackage{tmlr}
+\usepackage[preprint]{tmlr}
+%\usepackage[accepted]{tmlr}
+
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{placeins}
+\newcommand{\note}[1]{\textcolor{gray}{[#1]}}
+
+\graphicspath{{figures/}}
+\input{tables/numbers}
+\input{tables/movement}
+
+\title{Stopping SOAP's Eigenbasis Refresh\\ Costs More When Curvature Moves:\\ A Preregistered Branching Study in Linear Regression}
+\author{\name Issei Hasegawa \\
+      \addr Allegheny College}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+
+\maketitle
+\suppressfloats[t]  % no float above the title on the first page
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/method}
+\input{sections/results}
+\input{sections/robustness}
+\input{sections/related_work}
+\input{sections/discussion}
+\input{sections/limitations}
+\input{sections/conclusion}
+
+%\subsubsection*{Broader Impact Statement}
+
+%\subsubsection*{Author Contributions}
+%\subsubsection*{Acknowledgments}
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

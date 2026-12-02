@@ -1,0 +1,10 @@
+Not part of R1. Kept because runs are never deleted (rule 7).
+
+On 2026-11-18 the working session tested the new driver scripts/regression/run_r1.py with
+"--time-budget 0", expecting it to run nothing. The job runner always starts at least one job, so
+one job of the R1 learning-rate sweep ran: the first job of the grid (see results.jsonl), with
+seed 120, from a working tree with uncommitted changes (env.json: dirty) and before the reviewers'
+check of the R1 rules had finished. Its numbers were not looked at.
+
+The run is deterministic on CPU, so the proper R1 run of the same job gives the same values. This
+folder is not read by the R1 analysis.

@@ -1,0 +1,1 @@
+Aborted attempt: the shell call timed out before the first jobs finished (each job took longer than the time budget because the rotation used matrix_exp on every call). Kept as a record (rule 7). The rotation was then computed through an eigendecomposition and the jobs were split by branch point; the completed runs are in the folders 06_rotation_* without this suffix.

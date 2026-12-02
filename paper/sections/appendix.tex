@@ -1,0 +1,83 @@
+\section{Preregistration and Deviations}\label{app:prereg}
+\paragraph{Order of events.}
+The preregistration, the configuration fixed from the pilot and the code were frozen at one commit and pushed to a private repository before the confirmatory runs; the commit that ran them was also pushed before the first run. We take the push records of the repository host as the evidence of this order, not the commit dates, which can be set locally. The run scripts refuse to start, and the analysis refuses to report, unless every run was made at a pushed commit without uncommitted changes and the preregistration, the configuration and the code at that commit are the frozen ones. These checks guard against running code that was not pushed; they compare with the local copy of the remote branch and are not themselves evidence of time. The push records of the private repository show the preregistration pushed on 2026-11-24 at 07:07:35 UTC and the commit that ran the experiments at 07:20:37 UTC; the first run started at 08:31 UTC, as recorded with the runs. The confirmatory seeds (1000--1179) had not been used before.
+
+\paragraph{What we had seen before.}
+Before writing the preregistration we had run two pilots (seeds 0 and 100--119, and seeds 120--149) and seen their results. The preregistration lists what was decided or changed after seeing them: the wording and the decision rule of H3, which first predicted only $\Delta_{BA} > 0$ under rotation; removing a prediction about label noise from the confirmatory hypotheses; how the base learning rate and the post-branch factors are chosen; the rule for the tolerance and the form of the judgments; and placing the positive control at every branch point. After the first independent review, and with the pilot data in view, we added the secondary speed, because the manipulation check had failed at the primary speed in five of the six pairs of the pilot; revised the definition of divergence, which had missed runs whose loss jumped and came back; and set the level to two-sided 99\% and the number of seeds to \NSeeds{}. After a second check by the same reviewers, we fixed the scope of the claim about tracking the curvature. One reviewer applied the registered analysis to the pilot data, rearranged in the format of the confirmatory runs, as a dry run; these are pilot data and we use them for no claim.
+Before this study began, we also knew the direction of earlier results for which no code or data that we could check were available: they suggested that, in linear regression with $H$ fixed, stopping the refresh lowers the loss. We use none of their numbers, and no claim of this paper rests on them.
+
+\paragraph{Deviations.}
+The settings, the code and the procedure followed the preregistration; no job failed and no job was rerun. The two reviewers who examined the results found no deviation that we had not reported. The review of this report found that it did not yet mark the judgments that the preregistration requires to be marked as sensitive to the choice of the factor (decision D11); they are now marked in Tables~\ref{tab:verdicts} and~\ref{tab:h2} and in the text. The preregistration itself omitted one disclosure that our plan required: the base learning rate was chosen by the final loss of arm A, whereas the primary metric is the area $M$, so the two criteria are not aligned (Section~\ref{sec:limitations}). The kernel of the virtual machine was updated between the pilot and the confirmatory runs; the versions of Python, PyTorch and NumPy, which the preregistration fixes, were the same. The exploration of Appendix~\ref{app:x1} was not preregistered; we planned it after the confirmatory results were known.
+
+\paragraph{Reviews.}
+Independent reviews took place before the pilot that fixed the factors, after the preregistration was written and before the confirmatory runs, after the results, before the exploration X1, before a further exploration that we then decided not to run, and on this report. Each review was done by two language-model agents working separately: one received only the repository and the review procedure, without the history or the stated purpose of the study; the other knew the whole history. They raised points and checked them by rerunning code, without changing anything.
+
+\section{The Other Preregistered Test: Freezing the Scale Adaptation}\label{app:h2}
+The preregistration also contained an arm C. It freezes the basis as arm B does and, in addition, keeps the second moment of Adam and its bias correction at their values at the branch point; the first moment keeps updating. Hypothesis H2 predicted that this scale adaptation is needed after the branch point, $\Delta_{CB} = M_C - M_B > 0$, with ``needed'' read as a cost of at least $\delta$: H2 is refuted when the test of $\Delta_{CB} < \delta$ passes, supported when it is not refuted and the test of $\Delta_{CB} > 0$ passes, and undetermined otherwise. The level, the corrections and the rule for diverged runs are those of Section~\ref{sec:rules}; in S1, H2 has its own Holm families, so it does not change the judgments of H3 and H4.
+
+Table~\ref{tab:h2} gives the results. $\Delta_{CB}$ was negative in all six pairs: with each arm at its tuned factor, freezing the second moment lowered $M$ rather than raising it. H2 was refuted at all three branch points in S1, and in S2 at $\tau = 200$ and $1500$; in S2 at $\tau = 600$ it was undetermined because a run of arm C was flagged as diverged. This result depends on tuning the post-branch factors and on the metric. With a factor of 1 for both arms (a preregistered secondary quantity), $\Delta_{CB}$ was positive at $\tau = 200$ in both tasks and in S2 at $\tau = 600$; with the final excess loss instead of $M$, it was positive in S1 at $\tau = 600$ and in S2 at $\tau = 1500$.
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \caption{The other preregistered test (H2: freezing the second moment as well as the basis costs, $\Delta_{CB} = M_C - M_B > 0$, with a cost below $\delta$ counted as a refutation). Means and two-sided 99\% intervals over \NSeeds{} seeds at the tuned factors. $^\dagger$ Undetermined because a run of arm C was flagged as diverged. $^{s}$: sensitive to the choice of the factor (Table~\ref{tab:verdicts}).}
+  \label{tab:h2}
+  \input{tables/tabB1_h2}
+\end{table}
+
+\section{Full Numbers}\label{app:numbers}
+Table~\ref{tab:multipliers} gives the post-branch factors of arms A and B, and Table~\ref{tab:numbers} the means and intervals behind the judgments of Table~\ref{tab:verdicts}. Table~\ref{tab:ratio} converts the tolerance and $\Delta_{BA}$ with $H$ fixed into changes of the area: the upper end of the 99\% interval is the largest cost of stopping the refresh that the data leave plausible. These conversions were added after the results and change no judgment.
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \caption{Post-branch learning-rate factors of arms A and B, chosen in the pilot and fixed for the confirmatory runs: with $H$ fixed, and with $H$ rotating at the primary and the secondary speed.}
+  \label{tab:multipliers}
+  \input{tables/tabC1_multipliers}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \caption{Means and two-sided 99\% intervals over \NSeeds{} seeds at the tuned factors.}
+  \label{tab:numbers}
+  \input{tables/tabA1_numbers}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \caption{The tolerance $\delta$ and $\Delta_{BA}$ with $H$ fixed (H4) as changes of the geometric-mean area of arm B relative to arm A, $10^{x} - 1$. Upper end: of the two-sided 99\% interval, without the Holm correction. Added after the results; descriptive only.}
+  \label{tab:ratio}
+  \input{tables/tabC2_ratio}
+\end{table}
+
+\section{Exploration X1: Range of Factors and New Seeds}\label{app:x1}
+\paragraph{Procedure.}
+X1 covers every arm that was run at three factors. The tried range of an arm is the run of consecutive factors (in steps of $\sqrt{2}$) that contains its registered factor. The best factor is the one with the smallest mean $M$ over the seeds, among the factors without a flagged run; ties go to the smaller factor. When the best factor is at an end of the range, two more factors are added on that side, at most three times per arm; when the factor beyond the best was tried and has a flagged run, the arm is capped by divergence. X1a applied this rule to the confirmatory seeds. X1b reran the whole registered design on \NSeeds{} new seeds (200--379) and applied the same rule there; how to read X1b was written down after X1a and before X1b ran. In a last round, the factors chosen on each seed set were run on the other. X1 added \NJobsXoneA{} jobs on the confirmatory seeds and \NJobsXoneB{} jobs on the new seeds, the rerun of the design included. Its design was reviewed before it ran (Appendix~\ref{app:prereg}).
+
+\paragraph{Judgments under re-chosen factors.}
+Table~\ref{tab:x1} lists, for each of the \NAllLabels{} judgments of H3 and H4, the registered judgment and the judgments in the \NAltAnalyses{} alternative analyses of Section~\ref{sec:rob-x1}. Figure~\ref{fig:newseeds} compares the registered analysis on the new seeds with the confirmatory seeds.
+
+\begin{table}[!htb]
+  \centering
+  \small
+  \caption{Judgments of H3 and H4 under re-chosen factors (exploratory). Registered: the preregistered judgment on the confirmatory seeds. Alternative analyses: on each seed set, the best of three factors, the best in the extended range, choosing on one half of the seeds and measuring on the other (both ways), and choosing on one seed set and measuring on the other; and the registered factors on the new seeds. S: supported; U: undetermined; R: refuted; $^{*}$: not interpreted because H3 at the primary speed was not supported.}
+  \label{tab:x1}
+  \input{tables/tabD1_x1}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics{figA1_new_seeds}
+  \caption{The registered analysis applied to \NSeeds{} new seeds (200--379; exploratory) against the confirmatory seeds, for the \NAllLabels{} quantities behind the judgments of H3 and H4 (Table~\ref{tab:numbers}). Filled: S1; open: S2. Bars: two-sided 99\% intervals. Grey: $y = x$.}
+  \label{fig:newseeds}
+\end{figure}
+
+\FloatBarrier
+\section{Reproducibility}\label{app:repro}
+\paragraph{Code and records.}
+The repository of this study contains the code, the configuration fixed from the pilot, the records of the runs and the outputs of the analysis. Each job records its settings, seed and status, and each session of runs records its commit and environment; no record was deleted. The official SOAP implementation is included verbatim at commit \texttt{a1e5535}, and a test fails if its SHA-256 changes. The modified arms subclass it. Acceptance tests check, among other things, that with no intervention the subclass gives the same weights and optimizer state as the official implementation, bit for bit; that a run restored from a checkpoint equals the uninterrupted run; that all arms see the same data in the same order; that each arm changes only what it should; and that the gradient second moment of the task matches Equation~(\ref{eq:moment}). The figures and tables of this paper are produced by scripts from the records.
+
+\paragraph{Environment and compute.}
+All runs were made on CPU, in a Linux virtual machine (aarch64, 4 cores), with Python 3.10.12, PyTorch 2.14.1 and NumPy 2.2.6, running 4 jobs at a time with one thread each. A job trains one seed of one task up to the branch points and then every branch from them; under rotation, a job covers one branch point. The \NJobs{} confirmatory jobs trained \NBranches{} branches and took \CoreHoursRtwo{} core-hours in total.
