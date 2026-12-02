@@ -89,7 +89,7 @@ def compare(a, b, path="result", stats=None):
     n = 0
     if isinstance(a, dict) and isinstance(b, dict):
         if a.keys() != b.keys():
-            st = stats.setdefault("(keys)", {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": path})
+            st = stats.setdefault("(keys)", {"n": 0, "rel": 0.0, "abs": 0.0, "nonfinite": 0, "other": 0, "example": path})
             st["n"] += 1
             return 1, stats
         for k in a:
@@ -97,7 +97,7 @@ def compare(a, b, path="result", stats=None):
         return n, stats
     if isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
-            st = stats.setdefault("(length)", {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": path})
+            st = stats.setdefault("(length)", {"n": 0, "rel": 0.0, "abs": 0.0, "nonfinite": 0, "other": 0, "example": path})
             st["n"] += 1
             return 1, stats
         for i, (x, y) in enumerate(zip(a, b)):
@@ -109,10 +109,11 @@ def compare(a, b, path="result", stats=None):
         return 0, stats
     if not numeric and a == b:
         return 0, stats
-    st = stats.setdefault(leaf_name(path), {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": None})
+    st = stats.setdefault(leaf_name(path), {"n": 0, "rel": 0.0, "abs": 0.0, "nonfinite": 0, "other": 0, "example": None})
     st["n"] += 1
     if numeric and math.isfinite(a) and math.isfinite(b):
         st["rel"] = max(st["rel"], abs(a - b) / max(abs(a), abs(b), 1e-300))
+        st["abs"] = max(st["abs"], abs(a - b))
     else:
         st["nonfinite" if numeric else "other"] += 1
         if st["example"] is None:
@@ -122,9 +123,10 @@ def compare(a, b, path="result", stats=None):
 
 def merge(total, stats):
     for k, st in stats.items():
-        t = total.setdefault(k, {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": None})
+        t = total.setdefault(k, {"n": 0, "rel": 0.0, "abs": 0.0, "nonfinite": 0, "other": 0, "example": None})
         t["n"] += st["n"]
         t["rel"] = max(t["rel"], st["rel"])
+        t["abs"] = max(t["abs"], st["abs"])
         t["nonfinite"] += st["nonfinite"]
         t["other"] += st["other"]
         t["example"] = t["example"] or st["example"]
@@ -186,10 +188,11 @@ def main():
         sys.exit("no committed job matches the selected seeds and folders")
     print(f"{n_jobs - bad} of {n_jobs} jobs identical to the committed records")
     if total:
-        print("differences by recorded quantity: values that differ, largest relative difference among values finite on "
-              "both sides, numbers finite on one side only, other values (flags, digests) that differ")
+        print("differences by recorded quantity (M of a branch is listed under its branch point, e.g. 600): values that "
+              "differ, largest relative and largest absolute difference among values finite on both sides, numbers "
+              "finite on one side only, other values (flags, digests) that differ")
         for k, st in sorted(total.items()):
-            print(f"  {k:16s} {st['n']:7d}  {st['rel']:9.3g}  {st['nonfinite']:6d}  {st['other']:6d}")
+            print(f"  {k:16s} {st['n']:7d}  {st['rel']:9.3g}  {st['abs']:9.3g}  {st['nonfinite']:6d}  {st['other']:6d}")
         for k, st in sorted(total.items()):
             if st["example"] and (st["nonfinite"] or st["other"]):
                 print(f"  example ({k}): {st['example']}")
