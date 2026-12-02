@@ -1,4 +1,4 @@
-# soap-refresh-freeze
+# soap-refresh-independent-study
 
 Code, data and report of a preregistered branching study of SOAP's eigenbasis refresh in linear regression.
 
