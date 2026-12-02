@@ -153,9 +153,9 @@ def fig_movement():
         c = r2[f"{spec}|{tau}"]
         rot_folder = f"02_rot_{spec}_w{c['omega']['rot']:g}"
         for folder, mult, col, label in (
-                ("01_static", mult_of(c["main"]["H4"]["multipliers"]["static A"]), BLUE, "H fixed"),
+                ("01_static", mult_of(c["main"]["H4"]["multipliers"]["static A"]), BLUE, r"$H$ fixed"),
                 (rot_folder, mult_of(c["main"]["H3"]["multipliers"]["rot A"]), ORANGE,
-                 f"H rotating (primary speed, ω = {c['omega']['rot']:g})")):
+                 f"$H$ rotating (primary speed, $\\omega = {c['omega']['rot']:g}$)")):
             calls, med, lo, hi, n = movement(folder, spec, tau, mult)
             late = [x for c_, x in zip(calls, med) if c_ >= tau + 500]  # after the transient that follows the branch
             MOVE[(spec, "Fixed" if folder == "01_static" else "Rot")] = st.median(late)

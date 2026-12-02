@@ -118,30 +118,26 @@ def basis(c):
             f"${rec:.3f}$" if rec is not None else "---"]
 
 
-SPEEDS = sorted({r["omega"] for rows_ in EXTRA["pilot_speeds"].values() for r in rows_})
-
-
 def speeds():
-    """Appendix A: rotation effect and manipulation check at each speed of the pilot (30 seeds)."""
+    """Appendix A: rotation effect, fit of each basis and manipulation check at each speed of the pilot (30 seeds);
+    one row per speed (review 4 asked for the speeds that the pilot tried)."""
     body = []
+    reg_name = {"rot": "primary", "rot2": "secondary"}
     for spec in SPECS:
         for i, tau in enumerate(TAUS):
             key = f"{spec}|{tau}"
-            by = {r["omega"]: r for r in EXTRA["pilot_speeds"][key]}
-            cells = []
-            for w in SPEEDS:
-                if w not in by:
-                    cells.append("---")
-                    continue
-                r = by[w]
-                mark = {"rot": "^{P}", "rot2": "^{S}"}.get(r["registered_as"][0], "") if r["registered_as"] else ""
-                fail = "" if r["check_passes"] else "^{*}"
-                cells.append(f"\\shortstack{{${r['effect']['mean']:+.3f}{mark}$\\\\${r['d']['mean']:+.2f}{fail}$}}")
-            body.append((spec if i == 0 else "") + f" & {tau} & ${r2[key]['margin']:.3f}$ & " + " & ".join(cells) + " \\\\")
-        if spec != SPECS[-1]:
-            body.append("\\midrule")
-    head = "Task & $\\tau$ & $\\delta$ & " + " & ".join(f"${w:g}$" for w in SPEEDS)
-    write("tabA2_speeds", head, "llr" + "c" * len(SPEEDS), body)
+            rows_ = EXTRA["pilot_speeds"][key]
+            for j, r in enumerate(rows_):
+                e = r["effect"]
+                lead = (spec if (i == 0 and j == 0) else "") + " & " + (f"{tau} & ${r2[key]['margin']:.3f}$" if j == 0 else " & ")
+                body.append(lead + f" & ${r['omega']:g}$ & {', '.join(reg_name[x] for x in r['registered_as'])} & "
+                            f"{stat(e)} & ${r['log10_kappa_A']:.2f}$ & ${r['log10_kappa_B']:.2f}$ & "
+                            f"{num(r['d']['mean'])} & {'Pass' if r['check_passes'] else 'Fail'} \\\\")
+            if not (spec == SPECS[-1] and tau == TAUS[-1]):
+                body.append("\\midrule" if tau == TAUS[-1] else "\\cmidrule(l){2-10}")
+    head = ("Task & $\\tau$ & $\\delta$ & $\\omega$ & Registered & $E$ (95\\% interval) & $\\log_{10}\\kappa_A$ & "
+            "$\\log_{10}\\kappa_B$ & $d$ & Check")
+    write("tabA2_speeds", head, "lllrlcrrrl", body)
 
 
 def rng(vals, fmt):
@@ -194,6 +190,10 @@ def extra_macros():
     pil = {r["omega"]: r for r in EXTRA["pilot_speeds"]["S2|1500"]}
     w = next(r["omega"] for r in EXTRA["pilot_speeds"]["S2|1500"] if "rot" in r["registered_as"])
     e = pil[w]["effect"]
+    for key, rows_ in EXTRA["pilot_speeds"].items():  # section 4.1: only S2 at tau = 1500 has E clearly below the pilot
+        p_ = next(r for r in rows_ if "rot" in r["registered_as"])["effect"]
+        below = r2[key]["main"]["H3"]["stats"]["mean"] < p_["lo"]
+        assert below == (key == "S2|1500"), key
     out.append(f"\\newcommand{{\\PilotECISIIc}}{{\\ensuremath{{{e['mean']:+.3f}\\ [{e['lo']:+.3f}, {e['hi']:+.3f}]}}}}")
     n_speeds = set()
     n_fail_primary = 0

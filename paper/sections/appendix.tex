@@ -10,7 +10,7 @@ Before this study began, we also knew the direction of earlier results for which
 \begin{table}[!htb]
   \centering
   \footnotesize
-  \caption{Rotation speeds tried in the pilot that chose them (30 seeds; $\omega$ in radians per call). Top of each cell: the rotation effect $E$ (mean), each arm at its best multiplier of the pilot. Bottom: the mean of $d = \log_{10}\kappa_B - \log_{10}\kappa_A$ at the last call; $^{*}$: the manipulation check failed (the lower limit of the two-sided 99\% interval of $d$ was not above zero). $^{P}$, $^{S}$: the speeds registered as primary and secondary. ---: not tried.}
+  \caption{Rotation speeds tried in the pilot that chose them (30 seeds; $\omega$ in radians per call), each arm at its best multiplier of the pilot. $E$: the rotation effect, mean and 95\% interval. $\log_{10}\kappa_A$, $\log_{10}\kappa_B$: fit of each basis to $H_t$ at the last call (means; 3 without preconditioning). $d = \log_{10}\kappa_B - \log_{10}\kappa_A$ (mean); the check passes when the lower limit of its two-sided 99\% interval is above zero. Registered: the speeds fixed as primary and secondary for the confirmatory runs.}
   \label{tab:speeds}
   \input{tables/tabA2_speeds}
 \end{table}
@@ -80,7 +80,7 @@ Table~\ref{tab:multipliers} gives the post-branch multipliers of arms A and B, a
     Value & How it was set \\
     \midrule
     Task: $1 \times 64$ regression, Gaussian inputs, condition number $10^3$, $\sigma = 0.01$, batches of 32, 3000 calls with cosine decay & Design choice. \\
-    Branch points $\tau \in \{200, 600, 1500\}$ & Design choice; $\tau = 1500$ was added to cover late training. \\
+    Branch points $\tau \in \{200, 600, 1500\}$ & Design choice; $\tau = 1500$ was added to 200 and 600 to cover late training. \\
     $\beta_1 = \beta_2 = 0.95$, $\epsilon = 10^{-8}$, a refresh every 10 steps & Defaults of the official implementation (whose default weight decay we set to zero). \\
     Base learning rate $0.008/\sqrt{2}$ & Pilot: smallest mean final excess loss of SOAP on a grid in steps of $\sqrt{2}$. \\
     Post-branch multipliers & Pilot: smallest mean $M$ on a grid in steps of $\sqrt{2}$; a grid in steps of 2 had moved $\Delta_{BA}$ with the position of the grid in the first pilot. \\
@@ -88,7 +88,7 @@ Table~\ref{tab:multipliers} gives the post-branch multipliers of arms A and B, a
     Tolerance $\delta$ & Half of the lower limit of the one-sided 97.5\% interval of the value of the basis in the pilot; the half follows the convention of \citet{fda2016noninferiority}. \\
     Level $\alpha = 0.005$ per direction (two-sided 99\%) & Stricter than 95\% for a single experiment, an option in \citet{fda2016noninferiority}. \\
     180 seeds for a power of 90\% & Design choice for the power; the seeds follow from it (Section~\ref{sec:prereg}). \\
-    Standard deviations enlarged by 1.28 & Upper end of a one-sided 95\% bound for a standard deviation estimated from 30 pilot seeds ($\chi^2$ distribution). \\
+    Standard deviations multiplied by 1.28 & Ratio of the upper end of a one-sided 95\% confidence bound to the estimate, for a standard deviation from 30 pilot seeds ($\chi^2$ distribution). \\
     Divergence: excess loss non-finite or above 100 & In the first pilot, every final excess loss was below 13 or above 100. \\
     Excess loss recorded every 50 calls; $M$ from call $\tau + 50$ & Design choice. \\
     Manipulation check: lower limit of the 99\% interval of $d$ above zero & The level of the tests; no threshold of size (Section~\ref{sec:rules}). \\
