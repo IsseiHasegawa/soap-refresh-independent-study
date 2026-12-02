@@ -49,7 +49,9 @@ python3 scripts/replication/spot_check.py
 The four steps run the tests (58 tests, one of which is skipped here because it reads the preregistration document;
 about 40 s), recompute every preregistered number of the report from the committed run records (a few seconds),
 check that they equal the committed analysis output, and re-train the 13 jobs of seed 1000 and compare them with
-the committed records (about 40 s on 4 cores). [`REPLICATION.md`](REPLICATION.md)
+the committed records (about 40 s on 4 cores). The last step is bit-for-bit only in a Linux aarch64 environment;
+on a Mac, run it in Docker as `REPLICATION.md` shows (natively on macOS the re-trained runs differ from the records).
+[`REPLICATION.md`](REPLICATION.md)
 explains each level of replication, up to re-training all 2,340 jobs, and which script makes each table and figure
 of the report.
 

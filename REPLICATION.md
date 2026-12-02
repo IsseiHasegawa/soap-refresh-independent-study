@@ -33,11 +33,38 @@ No other package is needed (the statistics are computed with the standard librar
 own environment in the `env.json` of its folder.
 
 - Levels 1 and 2 do not use PyTorch: Python 3.10 with NumPy and Matplotlib, and LaTeX for the report.
-- Level 3 reproduces the records **bit for bit** in the environment above. On other hardware or library versions,
-  floating-point results can differ slightly; `spot_check.py` then reports the size of the differences. This was not
-  tested on other platforms.
+- Level 3 reproduces the records **bit for bit** only in a Linux aarch64 environment with the versions above. The
+  simplest way to get one on a Mac with Apple silicon is Docker (next section). On other platforms the re-trained runs
+  differ from the records (see "Checked on macOS" below).
 - The original drivers (`scripts/regression/run_r2.py`) refuse to start unless Python, PyTorch and NumPy have
   exactly the versions above (`configs/regression_r2.json`, key `environment`).
+
+## The environment in Docker
+
+On a Mac with Apple silicon (or any arm64 Linux machine with Docker), this command runs the level-3 spot check in a
+Linux aarch64 container with the versions above, from the repository root:
+
+```
+docker run --rm --platform linux/arm64 -v "$PWD":/work -w /work python:3.10.12-slim bash -c "pip install -q numpy==2.2.6 && pip install -q torch==2.14.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu && python -c 'import platform,torch,numpy; print(platform.machine(), platform.python_version(), torch.__version__, numpy.__version__)' && python scripts/replication/spot_check.py"
+```
+
+Replace the last command (`python scripts/replication/spot_check.py`) to run any other step in the same environment.
+On a machine with an x86-64 processor, Docker runs this arm64 image under emulation, which is much slower; this was not
+tested.
+
+## Checked on macOS
+
+On 2026-12-02, the steps were also run natively on macOS (Apple silicon, arm64) with Python 3.10.12 and the macOS
+wheels of PyTorch 2.14.1, NumPy 2.2.6 and Matplotlib 3.10.9, in a fresh clone of this repository:
+
+- Levels 1 and 2 reproduced the report. The tests passed. The re-run analysis differed from the committed numbers in 37
+  values, by at most 1.1e-16, and every judgment, label and flag was identical. The tables were unchanged; the PNG
+  figures differed in their bytes (rendering), and the PDF figures that the report uses were unchanged.
+- Level 3 did not reproduce the records. In all 13 jobs of seed 1000, the inputs generated for training already
+  differed at the level of bits (the `digest` of the batches differs), and the differences grew during training. The
+  metric M of a branch differed from the record by up to 0.36 at branch point 200, 0.13 at 600 and 0.09 at 1500, and
+  M of the whole prefix run by up to 0.008. No value was infinite or undefined.
+- In Docker on the same Mac (the command above), all 13 jobs were identical to the records.
 
 ## Level 1: re-derive the numbers
 
