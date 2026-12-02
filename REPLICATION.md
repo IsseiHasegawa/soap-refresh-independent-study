@@ -72,6 +72,8 @@ wheels of PyTorch 2.14.1, NumPy 2.2.6 and Matplotlib 3.10.9, in a fresh clone of
 python3 scripts/regression/make_r2_config.py --check
 python3 scripts/regression/analyze_r2.py --out /tmp/r2_check --deviation "submission repository"
 python3 scripts/replication/compare_r2_numbers.py /tmp/r2_check/R2_numbers.json
+python3 scripts/explore/extra_r2.py --out /tmp/extra_check
+cmp /tmp/extra_check/extra_numbers.json results/explore_extra_2026-12-02/extra_numbers.json
 ```
 
 - `make_r2_config.py --check` confirms that every value fixed before the confirmatory runs (learning rate,
@@ -87,6 +89,12 @@ python3 scripts/replication/compare_r2_numbers.py /tmp/r2_check/R2_numbers.json
 - The exploratory analysis X1 (`scripts/explore/x1_mult.py analyze`, Appendix D of the report) checks the same commits
   and has no override, so it cannot be re-run in this repository. Its outputs are in `results/explore_mult_2026-11-27/`,
   and level 2 rebuilds the tables and figures of the report from them.
+- `extra_r2.py` computes the numbers that the report added after its last independent review (2026-12-02;
+  descriptive, no judgment): log10 kappa of each basis at the last call and along the branch, Delta_BA under rotation
+  itself, the share of the area behind M in the first calls after the branch point, the range of the post-branch
+  multipliers, the rotation speeds tried in the pilot, and how far the alternative analyses of X1 coincide. It reads
+  the run records through the loader of the frozen analysis (imported, not changed) and needs no override; `cmp`
+  should print nothing.
 
 ## Level 2: rebuild the tables, the figures and the report
 
@@ -101,7 +109,7 @@ cd paper && latexmk -pdf main.tex
   value quoted in the text (no result value in the report is typed by hand; counts such as "in all six pairs" are
   written in the text). `make_figures.py` writes the figures as PDF (for
   LaTeX) and PNG. With Matplotlib 3.10.9, `git status` shows no change: the files are byte-identical.
-- `latexmk` builds `paper/main.pdf` (19 pages). The new file differs in its bytes from the committed one, because the
+- `latexmk` builds `paper/main.pdf` (22 pages). The new file differs in its bytes from the committed one, because the
   build date is embedded, so `git status` then shows `paper/main.pdf` as modified; its text is the same (compare the
   output of `pdftotext`). The first LaTeX pass prints undefined-reference warnings that the later passes resolve.
 
@@ -111,10 +119,14 @@ Where each part of the report comes from:
 |---|---|---|---|
 | Table 1 (values fixed before the confirmatory runs) | `paper/tables/tab1_design.tex` | `make_tables.py` | `results/regression_r2/R2_numbers.json` |
 | Table 2 (preregistered judgments) | `paper/tables/tab2_verdicts.tex` | `make_tables.py` | `R2_numbers.json` |
-| Tables 3-5 (other preregistered tests, multipliers, all means and intervals) | `paper/tables/tabB1_h2.tex`, `tabC1_multipliers.tex`, `tabA1_numbers.tex` | `make_tables.py` | `R2_numbers.json` |
-| Table 6 (tolerances and H4 as area ratios; added after the results) | `paper/tables/tabC2_ratio.tex` | `make_tables.py` | `R2_numbers.json` |
-| Table 7 (exploration X1) | `paper/tables/tabD1_x1.tex` | `make_tables.py` | `R2_numbers.json`, `X1a_numbers.json`, `X1b_numbers.json`, `X1b_registered_numbers.json` in `results/explore_mult_2026-11-27/` |
-| Numbers quoted in the text | `paper/tables/numbers.tex`, `paper/tables/movement.tex` | `make_tables.py`, `make_figures.py` | `R2_numbers.json`, the X1 outputs, the run records and `env.json` files of `results/` |
+| Table 3 (fit of each basis, log10 kappa; added after the results) | `paper/tables/tabE1_kappa.tex` | `make_tables.py` | `results/explore_extra_2026-12-02/extra_numbers.json` |
+| Table 4 (rotation speeds tried in the pilot) | `paper/tables/tabA2_speeds.tex` | `make_tables.py` | `extra_numbers.json` (from `results/regression_r1/manipulation_check.json`), `R2_numbers.json` |
+| Tables 5-7 (other preregistered test, multipliers, all means and intervals) | `paper/tables/tabB1_h2.tex`, `tabC1_multipliers.tex`, `tabA1_numbers.tex` | `make_tables.py` | `R2_numbers.json`; the column of Table 7 with Delta_BA at the primary speed from `extra_numbers.json` |
+| Table 8 (tolerances and H4 as area ratios; added after the results) | `paper/tables/tabC2_ratio.tex` | `make_tables.py` | `R2_numbers.json` |
+| Table 9 (value of the basis, reset effect and tolerances measured again on the confirmatory seeds) | `paper/tables/tabC3_basis.tex` | `make_tables.py` | `R2_numbers.json` |
+| Table 10 (values of the design and how each was set) | in `paper/sections/appendix.tex` | written by hand (no results) | — |
+| Table 11 (exploration X1) | `paper/tables/tabD1_x1.tex` | `make_tables.py` | `R2_numbers.json`, `X1a_numbers.json`, `X1b_numbers.json`, `X1b_registered_numbers.json` in `results/explore_mult_2026-11-27/` |
+| Numbers quoted in the text | `paper/tables/numbers.tex`, `paper/tables/movement.tex` | `make_tables.py`, `make_figures.py` | `R2_numbers.json`, `extra_numbers.json`, the X1 outputs, the run records and `env.json` files of `results/` |
 | Figure 1 (design) | `paper/figures/fig1_design.*` | `make_figures.py` | none (schematic) |
 | Figure 2 (basis movement with H fixed) | `paper/figures/fig2_basis_movement.*` | `make_figures.py` | the run records of `results/regression_r2/` |
 | Figure 3 (H3 and H4) | `paper/figures/fig3_h3_h4.*` | `make_figures.py` | `R2_numbers.json` |

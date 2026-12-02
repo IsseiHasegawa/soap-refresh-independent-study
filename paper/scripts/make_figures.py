@@ -22,7 +22,7 @@ R2 = ROOT / "results" / "regression_r2"
 r2 = json.loads((R2 / "R2_numbers.json").read_text())["conditions"]
 xb = json.loads((ROOT / "results" / "explore_mult_2026-11-27" / "X1b_registered_numbers.json").read_text())["conditions"]
 SPECS, TAUS = ["S1", "S2"], [200, 600, 1500]
-SPEC_EN = {"S1": "S1 (primary task; degenerate H)", "S2": "S2 (secondary task; distinct eigenvalues)"}
+SPEC_EN = {"S1": "S1 (primary task; degenerate $H$)", "S2": "S2 (secondary task; distinct eigenvalues)"}
 WIDTH = 6.5  # \textwidth of the TMLR style (paper/tmlr.sty)
 BLUE, ORANGE, GREEN, GREY = "#0072B2", "#E69F00", "#009E73", "#7f7f7f"  # Okabe-Ito; one colour per quantity
 plt.rcParams.update({
@@ -45,12 +45,12 @@ def interval(ax, x, s, color, marker="o", filled=True, label=None):
 def delta_marks(ax, spec, label=True, width=0.32):
     for i, tau in enumerate(TAUS):
         ax.hlines(r2[f"{spec}|{tau}"]["margin"], i - width, i + width, colors="black", linestyles=(0, (3, 2)),
-                  linewidth=0.9, zorder=2, label="tolerance δ (fixed in the pilot)" if (label and i == 0) else None)
+                  linewidth=0.9, zorder=2, label=r"tolerance $\delta$ (fixed in the pilot)" if (label and i == 0) else None)
 
 
 def tau_axis(ax):
     ax.axhline(0, color=GREY, linewidth=0.6, zorder=1)
-    ax.set_xticks(range(3), [f"τ = {t}" for t in TAUS])
+    ax.set_xticks(range(3), [f"$\\tau = {t}$" for t in TAUS])
     ax.set_xlim(-0.55, 2.55)
 
 
@@ -83,18 +83,18 @@ def fig_design():
     x0, xc = 0.1, 2.1
     ax.plot([x0, xc], [2.1, 2.1], color="black", lw=1.4)
     ax.text((x0 + xc) / 2, 2.25, "SOAP (refresh\nevery 10 steps)", ha="center", va="bottom", fontsize=8)
-    ax.text((x0 + xc) / 2, 1.95, "calls 1 … τ", ha="center", va="top", fontsize=8, color=GREY)
+    ax.text((x0 + xc) / 2, 1.95, r"updates 1 … $\tau$", ha="center", va="top", fontsize=8, color=GREY)
     ax.plot([xc], [2.1], "o", color="black", ms=6, zorder=4)
-    ax.text((x0 + xc) / 2, 1.45, "checkpoint at τ:\nparameters and the\nfull optimizer state", ha="center",
+    ax.text((x0 + xc) / 2, 1.45, r"checkpoint after $\tau$:" "\nparameters and the\nfull optimizer state", ha="center",
             va="top", fontsize=7.5)
-    arms = [(3.6, "A: refresh every 10 steps", BLUE), (2.9, "A′: same as A (null pair)", GREY),
-            (2.2, "B: basis frozen at τ", BLUE), (1.35, "B_id: identity basis (sets δ)", GREY)]
+    arms = [(3.6, "A: refresh every 10 steps", BLUE), (2.9, "A′: null pair", GREY),
+            (2.2, r"B: basis frozen at $\tau$", BLUE), (1.35, r"B$_\mathrm{id}$: identity basis (sets $\delta$)", GREY)]
     for y, text, col in arms:
         ax.plot([xc, 2.7, 5.2], [2.1, y, y], color=col, lw=1.1)
         ax.text(2.8, y + 0.08, text, ha="left", va="bottom", fontsize=7.5)
-    boxes = [(2.35, "H fixed after τ", "Δ_BA = M_B − M_A < δ ?   (H4)", BLUE),
-             (0.45, "H rotates after τ (two speeds)",
-              "E = Δ_BA(H rotating) − Δ_BA(H fixed)\nE > δ ?   (H3; positive control for H4)", ORANGE)]
+    boxes = [(2.35, r"$H$ fixed after $\tau$", r"$\Delta_{BA} = M_B - M_A < \delta$ ?   (H4)", BLUE),
+             (0.45, r"$H$ rotates after $\tau$ (two speeds)",
+              r"$E = \Delta_{BA}(H$ rotating$) - \Delta_{BA}(H$ fixed$)$" "\n" r"$E > \delta$ ?   (H3; positive control for H4)", ORANGE)]
     for y, head, body, col in boxes:
         ax.add_patch(FancyBboxPatch((5.7, y), 4.25, 1.4, boxstyle="round,pad=0.02,rounding_size=0.08",
                                     fc="white", ec=col, lw=1.2))
@@ -162,7 +162,7 @@ def fig_movement():
             ax.fill_between(calls, lo, hi, color=col, alpha=0.18, lw=0)
             ax.plot(calls, med, color=col, lw=1.4, label=label)
         top.append(max(hi))
-        ax.set_xlabel("call (branch point τ = 200)")
+        ax.set_xlabel(r"call (branch point $\tau = 200$)")
         ax.set_title(SPEC_EN[spec])
         ax.legend(loc="lower right", fontsize=7.5)
     axes[0].set_ylim(0, 1.05 * max(top))
@@ -179,12 +179,12 @@ def fig_h3_h4():
         for i, tau in enumerate(TAUS):
             c = r2[f"{spec}|{tau}"]["main"]
             first = spec == "S1" and i == 0
-            interval(ax, i - 0.12, c["H4"]["stats"], BLUE, label="Δ_BA with H fixed (H4)" if first else None)
+            interval(ax, i - 0.12, c["H4"]["stats"], BLUE, label=r"$\Delta_{BA}$ with $H$ fixed (H4)" if first else None)
             interval(ax, i + 0.12, c["H3"]["stats"], ORANGE, "s",
-                     label="rotation effect E, primary speed (H3)" if first else None)
+                     label=r"rotation effect $E$, primary speed (H3)" if first else None)
         tau_axis(ax)
         ax.set_title(SPEC_EN[spec])
-    axes[0].set_ylabel("difference in M (log10)\npositive = stopping refresh costs")
+    axes[0].set_ylabel("difference in $M$ ($\\log_{10}$)\npositive = stopping costs")
     fig.legend(loc="outside lower center", ncol=3)
     save(fig, "fig3_h3_h4")
 
@@ -196,14 +196,14 @@ def fig_check():
         for i, tau in enumerate(TAUS):
             mc = r2[f"{spec}|{tau}"]["manipulation_check"]
             first = spec == "S1" and i == 0
-            interval(ax, i - 0.18, mc["static"]["stats"], GREY, "D", label="H fixed (reference)" if first else None)
+            interval(ax, i - 0.18, mc["static"]["stats"], GREY, "D", label=r"$H$ fixed (reference)" if first else None)
             interval(ax, i, mc["rot"]["stats"], ORANGE, "s", label="primary speed" if first else None)
             if "rot2" in mc:
                 interval(ax, i + 0.18, mc["rot2"]["stats"], GREEN, "^", label="secondary speed" if first else None)
         tau_axis(ax)
         ax.set_title(SPEC_EN[spec])
     axes[1].text(2.18, 0.12, "no secondary\nspeed", ha="center", va="bottom", fontsize=7, color=GREY)
-    axes[0].set_ylabel("d = log10 κ_B − log10 κ_A\npositive = A's basis fits H_t better")
+    axes[0].set_ylabel(r"$d = \log_{10}\kappa_B - \log_{10}\kappa_A$" "\n" r"positive = A's basis fits $H_t$ better")
     fig.legend(loc="outside lower center", ncol=3)
     save(fig, "fig4_manipulation_check")
 
@@ -217,12 +217,12 @@ def fig_multiplier_one():
             c = r2[f"{spec}|{tau}"]
             first = spec == "S1" and i == 0
             interval(ax, i - 0.12, c["main"]["H4"]["stats"], BLUE,
-                     label="post-branch LR tuned per arm" if first else None)
+                     label="post-branch learning rate tuned per arm" if first else None)
             interval(ax, i + 0.12, c["at_multiplier_1"]["d_ba"]["stats"], BLUE, "o", filled=False,
-                     label="post-branch LR not changed (multiplier 1)" if first else None)
+                     label="post-branch learning rate not changed (multiplier 1)" if first else None)
         tau_axis(ax)
         ax.set_title(SPEC_EN[spec])
-    axes[0].set_ylabel("Δ_BA (difference in M, log10)\npositive = stopping refresh costs")
+    axes[0].set_ylabel(r"$\Delta_{BA}$ (difference in $M$, $\log_{10}$)" "\n" "positive = stopping costs")
     fig.legend(loc="outside lower center", ncol=3)
     save(fig, "fig5_multiplier_one")
 

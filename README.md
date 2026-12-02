@@ -25,7 +25,7 @@ rules preregistered before the confirmatory runs (180 seeds, 2,340 jobs, CPU onl
 In the primary task, at the rotation speed chosen in a pilot as the one with the largest effect, rotating H
 increased the cost of stopping the refresh, relative to fixed H, by more than the preregistered tolerance, and with
 H fixed the cost of stopping was smaller than the tolerance. At that speed, however, the refreshed basis could not be
-shown to follow the curvature in the primary task, and because rotating H also keeps the residual term of the
+shown to follow the curvature in the primary task (neither basis fit the rotating covariance well), and because rotating H also keeps the residual term of the
 gradient statistics large, the design does not separate the curvature from the residual. The conditions of these
 claims (post-branch learning rate tuned per arm, the official refresh, the 1 x 64 regression, the area metric),
 the judgments that are sensitive to the choice of the learning rate, and the exploratory robustness checks are in
@@ -64,7 +64,7 @@ of the report.
 | `tests/` | Acceptance tests (for example: with no intervention the subclass matches the official SOAP bit for bit; a run restored from a checkpoint equals the uninterrupted run) and tests of the preregistered decision rules |
 | `configs/` | `regression_r2.json`: every value the confirmatory experiments hold fixed, written by `scripts/regression/make_r2_config.py` from the pilot's outputs |
 | `scripts/regression/` | Drivers and analyses of the regression experiments: pilots (`run_pilot.py`, `run_r1.py`, `analyze_r1.py`), confirmatory experiments (`run_r2.py`, `analyze_r2.py`, `r2_design.py`) |
-| `scripts/explore/` | Exploration X1 (`x1_mult.py`): range of the learning-rate multipliers, and the whole design on new seeds |
+| `scripts/explore/` | Exploration X1 (`x1_mult.py`): range of the learning-rate multipliers, and the whole design on new seeds; descriptive numbers added to the report after its last review (`extra_r2.py`: fit of each basis, Delta_BA under rotation, pilot speeds) |
 | `scripts/replication/` | `spot_check.py` re-runs committed jobs and compares them with their records; `compare_r2_numbers.py` compares a re-run of the analysis with the committed numbers |
 | `scripts/design_checks/` | Checks of the design without SOAP (NumPy) |
 | `results/` | Run records and analysis outputs (see below) |
@@ -78,6 +78,7 @@ of the report.
 | `results/regression_r1/` | Pilot R1 (seeds 120-149), from which the learning rate, the post-branch multipliers and the tolerances were fixed |
 | `results/regression_pilot/` | Earlier pilot runs |
 | `results/explore_mult_2026-11-27/` | Exploration X1 (not confirmatory): wider multiplier ranges, and the registered design re-run on new seeds 200-379 |
+| `results/explore_extra_2026-12-02/` | Descriptive numbers added to the report after its last review (`extra_numbers.md`, `.json`; no judgment) |
 | `results/design_checks/` | Outputs of the NumPy design checks |
 
 Each experiment folder has `results.jsonl` (one JSON line per job; files over 50 MB are gzipped as

@@ -1,4 +1,6 @@
-"""Tables of the paper (LaTeX tabular bodies), written from results/regression_r2/R2_numbers.json only.
+"""Tables of the paper (LaTeX tabular bodies), written from results/regression_r2/R2_numbers.json, the outputs of
+exploration X1 (results/explore_mult_2026-11-27) and the numbers added after the results
+(results/explore_extra_2026-12-02/extra_numbers.json, written by scripts/explore/extra_r2.py).
 
 Usage (from the repo root): python3 paper/scripts/make_tables.py   -> paper/tables/*.tex
 The captions are in paper/sections/*.tex; these files hold only the tabular environments."""
@@ -8,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "paper" / "tables"
 r2 = json.loads((ROOT / "results" / "regression_r2" / "R2_numbers.json").read_text())["conditions"]
+EXTRA = json.loads((ROOT / "results" / "explore_extra_2026-12-02" / "extra_numbers.json").read_text())
 SPECS, TAUS = ["S1", "S2"], [200, 600, 1500]
 LABEL = {"supported": "Supported", "refuted": "Refuted", "undetermined": "Undetermined",
          "undetermined (diverged or non-finite runs)": "Undetermined$^{\\dagger}$"}
@@ -56,10 +59,17 @@ def sens(c, h):
     return "$^{s}$" if c.get("sensitive", {}).get(h) else ""
 
 
+def sens_h4(c):
+    """As sens(), and also when H4 keeps its label but is no longer interpreted at the best of three (added
+    2026-12-02 after review 4: in S2 at tau = 1500, H3 becomes undetermined there)."""
+    lost = c["main"]["H4"].get("interpreted", True) and not c["best_of_three"]["H4"].get("interpreted", True)
+    return "$^{s}$" if (c.get("sensitive", {}).get("H4") or lost) else ""
+
+
 def verdicts(c):
     m, mc, mech = c["main"], c["manipulation_check"], c["mechanism"]
     yes = lambda b: "Pass" if b else "Fail"  # noqa: E731
-    h4 = LABEL[m["H4"]["label"]] + sens(c, "H4") + ("" if m["H4"]["interpreted"] else " (not interpreted)")
+    h4 = LABEL[m["H4"]["label"]] + sens_h4(c) + ("" if m["H4"]["interpreted"] else " (not interpreted)")
     tracks = ", ".join(n for k, n in (("rot", "primary"), ("rot2", "secondary")) if mech.get(k)) or "none"
     return [LABEL[m["H3"]["label"]] + sens(c, "H3"), h4, LABEL[m["H3s"]["label"]] + sens(c, "H3s") if "H3s" in m else "---",
             yes(mc["rot"]["passes"]), yes(mc["rot2"]["passes"]) if "rot2" in mc else "---", tracks]
@@ -76,9 +86,135 @@ def multipliers(c):
     return out
 
 
+def extra(c):
+    key = next(k for k, v in r2.items() if v is c)
+    return EXTRA["r2"][key]
+
+
 def numbers(c):
+    """Delta_BA under rotation itself (column 2) was added after the results (review 4); it enters no judgment."""
     m = c["main"]
-    return [stat(m["H4"]["stats"]), stat(m["H3"]["stats"]), stat(m["H3s"]["stats"]) if "H3s" in m else "---"]
+    return [stat(m["H4"]["stats"]), stat(extra(c)["stages"]["rot"]["d_ba"]), stat(m["H3"]["stats"]),
+            stat(m["H3s"]["stats"]) if "H3s" in m else "---"]
+
+
+def kappa(c):
+    """log10 kappa at the last call, mean over seeds, arms A and B (added after the results; exploratory)."""
+    st_ = extra(c)["stages"]
+    out = []
+    for s_ in ("static", "rot", "rot2"):
+        if s_ in st_:
+            out += [f"${st_[s_]['log10_kappa_last'][a]:.2f}$" for a in ("A", "B")]
+        else:
+            out += ["---", "---"]
+    return out
+
+
+def basis(c):
+    """Value of the basis and reset effect measured again on the confirmatory seeds, and the tolerance that the
+    registered rule gives from them (the preregistration asks for these; added to the report after review 4)."""
+    rec = c["basis_value"]["margin_if_recomputed"]
+    return [f"${c['margin']:.3f}$", stat(c["basis_value"]["stats"]), stat(c["reset_effect"]["stats"]),
+            f"${rec:.3f}$" if rec is not None else "---"]
+
+
+SPEEDS = sorted({r["omega"] for rows_ in EXTRA["pilot_speeds"].values() for r in rows_})
+
+
+def speeds():
+    """Appendix A: rotation effect and manipulation check at each speed of the pilot (30 seeds)."""
+    body = []
+    for spec in SPECS:
+        for i, tau in enumerate(TAUS):
+            key = f"{spec}|{tau}"
+            by = {r["omega"]: r for r in EXTRA["pilot_speeds"][key]}
+            cells = []
+            for w in SPEEDS:
+                if w not in by:
+                    cells.append("---")
+                    continue
+                r = by[w]
+                mark = {"rot": "^{P}", "rot2": "^{S}"}.get(r["registered_as"][0], "") if r["registered_as"] else ""
+                fail = "" if r["check_passes"] else "^{*}"
+                cells.append(f"\\shortstack{{${r['effect']['mean']:+.3f}{mark}$\\\\${r['d']['mean']:+.2f}{fail}$}}")
+            body.append((spec if i == 0 else "") + f" & {tau} & ${r2[key]['margin']:.3f}$ & " + " & ".join(cells) + " \\\\")
+        if spec != SPECS[-1]:
+            body.append("\\midrule")
+    head = "Task & $\\tau$ & $\\delta$ & " + " & ".join(f"${w:g}$" for w in SPEEDS)
+    write("tabA2_speeds", head, "llr" + "c" * len(SPEEDS), body)
+
+
+def rng(vals, fmt):
+    lo, hi = fmt.format(min(vals)), fmt.format(max(vals))
+    return lo if lo == hi else f"{lo}--{hi}"
+
+
+def extra_macros():
+    """Macros for the numbers added after the results (review 4); each text claim built on them is asserted here."""
+    E = EXTRA["r2"]
+    out = []
+    n_above = 0
+    for spec in SPECS:
+        for tau in TAUS:
+            key, tag = f"{spec}|{tau}", SPEC_TAG[spec] + TAU_TAG[tau]
+            d = E[key]["stages"]["rot"]["d_ba"]
+            out.append(f"\\newcommand{{\\DbaRotCI{tag}}}{{\\ensuremath{{{d['mean']:+.3f}\\ [{d['lo']:+.3f}, {d['hi']:+.3f}]}}}}")
+            above = d["lo"] > r2[key]["margin"]
+            n_above += above
+            assert above or key == "S2|1500", key  # section 4.1 names S2 at tau = 1500 as the exception
+            if "H3s" in r2[key]["main"]:  # section 5.4: E2 smaller than E in every pair
+                assert r2[key]["main"]["H3s"]["stats"]["mean"] < r2[key]["main"]["H3"]["stats"]["mean"], key
+    out.append(f"\\newcommand{{\\NDbaRotAbove}}{{{n_above}}}")
+    fixed = [E[k]["stages"]["static"]["log10_kappa_last"][a] for k in E for a in ("A", "B")]
+    out += [f"\\newcommand{{\\KapFix}}{{{rng(fixed, '{:.1f}')}}}"]  # text mode: the range uses an en dash
+    def kap(keys, stage, arm):
+        return rng([E[k]["stages"][stage]["log10_kappa_last"][arm] for k in keys], "{:.2f}")
+    s1 = [f"S1|{t}" for t in TAUS]
+    s2 = ["S2|200", "S2|600"]
+    for name, keys, stage in (("KapRotSI", s1, "rot"), ("KapRotSII", s2, "rot"), ("KapRottSI", s1, "rot2")):
+        for arm in ("A", "B"):
+            out.append(f"\\newcommand{{\\{name}{arm}}}{{{kap(keys, stage, arm)}}}")
+    for k in s1:  # section 5.4: at the primary speed in S1, mean d > 0 only at the first recorded call
+        p = E[k]["stages"]["rot"]["d_path"]
+        assert p["first"] > 0 and p["max_after_first"] < 0, k
+    shares = [E[k]["stages"]["static"]["area_share_mean"][a]["250"] for k in E for a in ("A", "B")]
+    out.append(f"\\newcommand{{\\ShareMin}}{{{100 * min(shares):.0f}\\%}}")
+    out.append(f"\\newcommand{{\\ShareMax}}{{{100 * max(shares):.0f}\\%}}")
+    for tau, tag in ((200, "a"), (1500, "c")):
+        f_ = EXTRA["factors"][str(tau)]
+        out.append(f"\\newcommand{{\\MultMin{tag}}}{{\\ensuremath{{\\times {f_['min']:.2g}}}}}")
+        out.append(f"\\newcommand{{\\MultMax{tag}}}{{\\ensuremath{{\\times {f_['max']:.2g}}}}}")
+    ov = EXTRA["x1_overlap"]
+    ext = {n: (r["best_ext"]["same_multipliers"], r["best_ext"]["judgments"]) for n, r in ov.items()}
+    cross = {n: r["cross"]["same_multipliers"] for n, r in ov.items()}
+    assert len(set(ext.values())) == 1 and len(set(cross.values())) == 1, (ext, cross)
+    (same_ext, n_j), = set(ext.values())
+    assert same_ext == n_j
+    out += [f"\\newcommand{{\\NXoneJudg}}{{{n_j}}}", f"\\newcommand{{\\NXoneCrossSame}}{{{cross['X1a']}}}"]
+    pil = {r["omega"]: r for r in EXTRA["pilot_speeds"]["S2|1500"]}
+    w = next(r["omega"] for r in EXTRA["pilot_speeds"]["S2|1500"] if "rot" in r["registered_as"])
+    e = pil[w]["effect"]
+    out.append(f"\\newcommand{{\\PilotECISIIc}}{{\\ensuremath{{{e['mean']:+.3f}\\ [{e['lo']:+.3f}, {e['hi']:+.3f}]}}}}")
+    n_speeds = set()
+    n_fail_primary = 0
+    for key, rows_ in EXTRA["pilot_speeds"].items():  # section 3.1 and 5.4: the pattern across the pilot speeds
+        n_speeds.add(len(rows_))
+        prim = next(i for i, r in enumerate(rows_) if "rot" in r["registered_as"])
+        eff = [r["effect"]["mean"] for r in rows_[:prim + 1]]
+        kA = [r["log10_kappa_A"] for r in rows_]
+        assert all(a < b for a, b in zip(eff, eff[1:])), key   # the effect grows with the speed up to the primary
+        assert all(a < b for a, b in zip(kA, kA[1:])), key     # the refreshed basis fits worse as the speed grows
+        assert max(r["effect"]["mean"] for r in rows_) == rows_[prim]["effect"]["mean"], key
+        n_fail_primary += not rows_[prim]["check_passes"]
+    assert n_speeds == {5, 6, 7} and n_fail_primary == 5, (n_speeds, n_fail_primary)  # "five to seven speeds"
+    rec = r2["S2|200"]["basis_value"]["margin_if_recomputed"]
+    assert rec > r2["S2|200"]["main"]["H4"]["stats"]["hi"]  # section 4.2: above the upper limit of Delta_BA
+    out.append(f"\\newcommand{{\\deltaRecSIIa}}{{\\ensuremath{{{rec:.3f}}}}}")
+    rs = [c["reset_effect"]["stats"] for c in r2.values()]
+    out.append(f"\\newcommand{{\\NResetNeg}}{{{sum(x['hi'] < 0 for x in rs)}}}")
+    out.append(f"\\newcommand{{\\NResetPos}}{{{sum(x['lo'] > 0 for x in rs)}}}")
+    print("extra macros:", len(out))
+    return out
 
 
 def h2(c):
@@ -256,6 +392,7 @@ def macros():
                 lines.append(f"\\newcommand{{\\{q}M{tag}}}{{\\ensuremath{{{m(st_['mean'])}}}}}")
                 lines.append(f"\\newcommand{{\\{q}CI{tag}}}{{\\ensuremath{{{m(st_['mean'])}\\ [{m(st_['lo'])}, {m(st_['hi'])}]}}}}")
     lines += x1_macros(m)
+    lines += extra_macros()
     # section 8: the reset effect (B_cal - B) and the share of seeds whose Delta_BA exceeds delta
     lines.append(f"\\newcommand{{\\NResetNonzero}}{{{sum(c['reset_effect']['stats']['differs_from_zero'] for c in r2.values())}}}")
     for (spec, tau), n_above in seeds_above_delta().items():
@@ -271,9 +408,14 @@ if __name__ == "__main__":
     sl = lambda a, b: f"\\shortstack[l]{{{a}\\\\{b}}}"  # noqa: E731  (two-line header)
     write("tab2_verdicts", " & ".join(["Task", "$\\tau$", sl("H3", "primary speed"), sl("H4", "$H$ fixed"),
                                         sl("H3", "secondary speed"), sl("Check", "primary"), sl("Check", "secondary"),
-                                        sl("Tracks", "curvature")]), "llllllll", rows(verdicts))
-    write("tabA1_numbers", "Task & $\\tau$ & $\\Delta_{BA}$, $H$ fixed & $E$, primary speed & $E$, secondary speed",
-          "llccc", rows(numbers))
+                                        sl("Tracking", "condition met")]), "llllllll", rows(verdicts))
+    write("tabA1_numbers", "Task & $\\tau$ & $\\Delta_{BA}$, $H$ fixed & $\\Delta_{BA}$, primary speed & $E$, primary speed & "
+          "$E$, secondary speed", "llcccc", rows(numbers))
+    write("tabE1_kappa", "Task & $\\tau$ & A, fixed & B, fixed & A, primary & B, primary & A, secondary & B, secondary",
+          "llrrrrrr", rows(kappa))
+    write("tabC3_basis", "Task & $\\tau$ & $\\delta$ & $M_{B_\\text{id}} - M_A$ & $M_{B_\\text{cal}} - M_B$ & "
+          "$\\delta$ from these seeds", "llrccr", rows(basis))
+    speeds()
     write("tabC1_multipliers", "Task & $\\tau$ & A, fixed & B, fixed & A, primary & B, primary & A, secondary & "
           "B, secondary", "llrrrrrr", rows(multipliers))
     macros()
