@@ -1,26 +1,93 @@
 \section{Discussion}\label{sec:discussion}
 
 \subsection{Answer to the question}\label{sec:answer}
-We asked whether the benefit of SOAP's basis refresh depends on what drives the change in the gradient statistics, curvature or residuals.
-In this regression, whether stopping the refresh is costly depended on whether the curvature moved. When the eigenbasis of $H$ rotated at the primary speed, the cost of stopping it rose, relative to fixed $H$, by more than the preset tolerance at every branch point of the primary task (and of the secondary task, where one of these judgments is sensitive to the choice of the multiplier); when $H$ was fixed, so that the gradient statistics changed only through the residual and sampling noise, it cost less than the tolerance in the primary task and, at the two later branch points, lowered the loss area (a comparison with zero, not a preregistered judgment; Section~\ref{sec:res-h4}). Rotating $H$, however, also kept the loss, and with it the residual term of Equation~(\ref{eq:moment}), larger than with $H$ fixed, so the design does not separate the curvature from the residual. We also did not separate the residual from the sampling noise, and in the primary task at the primary speed we could not show that the refreshed basis followed the curvature: at that speed neither basis fit the rotating covariance well (Section~\ref{sec:rob-fit}).
+We asked whether the benefit of SOAP's basis refresh depends on what drives the change in the
+gradient statistics, curvature or residuals.
+In this regression, whether stopping the refresh is costly depended on whether the curvature moved.
+When the eigenbasis of $H$ rotated at the primary speed, the cost of stopping it rose, relative to
+fixed $H$, by more than the preset tolerance at every branch point of the primary task (and of the
+secondary task, where one of these judgments is sensitive to the choice of the multiplier); when $H$
+was fixed, so that the gradient statistics changed only through the residual and sampling noise, it
+cost less than the tolerance in the primary task and, at the two later branch points, lowered the
+loss area (a comparison with zero, not a preregistered judgment; Section~\ref{sec:res-h4}). Rotating
+$H$, however, also kept the loss, and with it the residual term of Equation~(\ref{eq:moment}),
+larger than with $H$ fixed, so the design does not separate the curvature from the residual. We also
+did not separate the residual from the sampling noise, and in the primary task at the primary speed
+we could not show that the refreshed basis followed the curvature: at that speed neither basis fit
+the rotating covariance well (Section~\ref{sec:rob-fit}).
 
-This answer holds under the conditions of our experiments: the post-branch learning rate is tuned for each arm, the refresh is that of the official implementation, the model is a $1 \times 64$ linear regression, and the cost is measured by the area metric $M$. Section~\ref{sec:robust} shows that changing the first of these conditions can change the answer, and so can changing the last in the secondary task.
+This answer holds under the conditions of our experiments: the post-branch learning rate is tuned
+for each arm, the refresh is that of the official implementation, the model is a $1 \times 64$
+linear regression, and the cost is measured by the area metric $M$. Section~\ref{sec:robust} shows
+that changing the first of these conditions can change the answer, and so can changing the last in
+the secondary task.
 
 \subsection{What the experiments do not show}\label{sec:cannot}
 \paragraph{Residual or sampling noise.}
-With $H$ fixed, the expected factor changes only through the residual term of Equation~(\ref{eq:moment}), but the moving average also fluctuates with sampling noise, and Figure~\ref{fig:movement} cannot tell the two apart. Separating them needs a manipulation whose effect on the movement of the basis can be checked. In a small pilot (5 seeds, branch points 200 and 600, a different base learning rate), raising the label noise did not change how much the basis of A moved, so label noise alone does not provide such a manipulation; we did not pursue this further.
+With $H$ fixed, the expected factor changes only through the residual term of
+Equation~(\ref{eq:moment}), but the moving average also fluctuates with sampling noise, and
+Figure~\ref{fig:movement} cannot tell the two apart. Separating them needs a manipulation whose
+effect on the movement of the basis can be checked. In a small pilot (5 seeds, branch points 200 and
+600, a different base learning rate), raising the label noise did not change how much the basis of A
+moved, so label noise alone does not provide such a manipulation; we did not pursue this further.
 
 \paragraph{Why stopping the refresh costs more when the curvature rotates.}
-At the primary speed in S1, the refreshed basis did not fit the rotating covariance better than the frozen basis, neither at the last call (Section~\ref{sec:res-check}) nor, in an analysis added after the results, at any recorded call of the branch after the first (Section~\ref{sec:rob-fit}); at that speed both bases left $H_t$ about as badly conditioned as without preconditioning. Across the speeds of the pilot, up to the primary speed, the rotation effect grew as the fit of the refreshed basis worsened. So the gain from refreshing at the primary speed did not come with a better fit of the basis, as $\kappa$ measures it. It may come through something that $\kappa$ does not capture, such as the first moment, which the refresh rotates into the new basis, or from the larger residual term under rotation (Section~\ref{sec:answer}); we did not test either possibility. The check also has limits of its own: with $H$ fixed, it favours the frozen basis at two of the three branch points even though nothing rotates. The preregistered condition for reading the gain as tracking the curvature was met in four pairs: three at the slower speed, and S2 at $\tau = 1500$ at the primary speed, whose H3 judgment is sensitive to the choice of the multiplier (Section~\ref{sec:rob-x1}). All four are secondary results, and even there a better fit at the last call alongside a gain does not show that the fit caused the gain.
+At the primary speed in S1, the refreshed basis did not fit the rotating covariance better than the
+frozen basis, neither at the last call (Section~\ref{sec:res-check}) nor, in an analysis added after
+the results, at any recorded call of the branch after the first (Section~\ref{sec:rob-fit}); at that
+speed both bases left $H_t$ about as badly conditioned as without preconditioning. Across the speeds
+of the pilot, up to the primary speed, the rotation effect grew as the fit of the refreshed basis
+worsened. So the gain from refreshing at the primary speed did not come with a better fit of the
+basis, as $\kappa$ measures it. It may come through something that $\kappa$ does not capture, such
+as the first moment, which the refresh rotates into the new basis, or from the larger residual term
+under rotation (Section~\ref{sec:answer}); we did not test either possibility. The check also has
+limits of its own: with $H$ fixed, it favours the frozen basis at two of the three branch points
+even though nothing rotates. The preregistered condition for reading the gain as tracking the
+curvature was met in four pairs: three at the slower speed, and S2 at $\tau = 1500$ at the primary
+speed, whose H3 judgment is sensitive to the choice of the multiplier (Section~\ref{sec:rob-x1}).
+All four are secondary results, and even there a better fit at the last call alongside a gain does
+not show that the fit caused the gain.
 
 \paragraph{Why stopping the refresh helped later in training.}
-With $H$ fixed, stopping the refresh reduced $M$ at $\tau = 600$ and $1500$ in S1. We did not test why. Section~\ref{sec:moves} suggests that without moving curvature the refreshes follow the residual and sampling noise, but whether following them is what makes the refresh harmful here remains open. Appendix~\ref{app:h2} suggests another reading: freezing Adam's second moment as well as the basis lowered $M$ relative to arm B in all six pairs (in S2 at $\tau = 600$ one run of arm C was flagged as diverged, so H2 was undetermined there). In this quadratic task, with the post-branch learning rate retuned, removing adaptation after the branch point may help in general, and the gain from stopping the refresh may be one case of this rather than a property of the basis. Arm C was also tuned to a larger post-branch multiplier than arm B in five of the six pairs, so a frozen second moment may simply allow larger steps. A third reading concerns the refresh itself: the official refresh permutes Adam's second moment but does not rotate it into the new basis (Section~\ref{sec:soap}), so after each refresh the second moment of arm A no longer matches its basis, whereas that of arm B always does. We tested none of these readings.
+With $H$ fixed, stopping the refresh reduced $M$ at $\tau = 600$ and $1500$ in S1. We did not test
+why. Section~\ref{sec:moves} suggests that without moving curvature the refreshes follow the
+residual and sampling noise, but whether following them is what makes the refresh harmful here
+remains open. Appendix~\ref{app:h2} suggests another reading: freezing Adam's second moment as well
+as the basis lowered $M$ relative to arm B in all six pairs (in S2 at $\tau = 600$ one run of arm C
+was flagged as diverged, so H2 was undetermined there). In this quadratic task, with the post-branch
+learning rate retuned, removing adaptation after the branch point may help in general, and the gain
+from stopping the refresh may be one case of this rather than a property of the basis. Arm C was
+also tuned to a larger post-branch multiplier than arm B in five of the six pairs, so a frozen
+second moment may simply allow larger steps. A third reading concerns the refresh itself: the
+official refresh permutes Adam's second moment but does not rotate it into the new basis
+(Section~\ref{sec:soap}), so after each refresh the second moment of arm A no longer matches its
+basis, whereas that of arm B always does. We tested none of these readings.
 
 \paragraph{Dependence on the analysis choices.}
-The answer depends on tuning the post-branch learning rate: at a single unchanged learning rate, stopping the refresh appears costly at $\tau = 1500$ even with $H$ fixed (Section~\ref{sec:rob-lr}). It also depends on the metric in the secondary task, where $M$ and the final loss disagree at two branch points (Section~\ref{sec:rob-final}). The tolerance is half of the value of the basis measured in the pilot; with a smaller fraction, the test of H4 would be stricter, and where $\delta$ is small, as in S2 at $\tau = 200$, it already left H4 undetermined.
+The answer depends on tuning the post-branch learning rate: at a single unchanged learning rate,
+stopping the refresh appears costly at $\tau = 1500$ even with $H$ fixed (Section~\ref{sec:rob-lr}).
+It also depends on the metric in the secondary task, where $M$ and the final loss disagree at two
+branch points (Section~\ref{sec:rob-final}). The tolerance is half of the value of the basis
+measured in the pilot; with a smaller fraction, the test of H4 would be stricter, and where $\delta$
+is small, as in S2 at $\tau = 200$, it already left H4 undetermined.
 
 \subsection{Relation to earlier reports}\label{sec:relation}
-Earlier work found that an early basis can suffice for a vision transformer trained with eigenvalue-corrected Shampoo \citep{eschenhagen2025purifying}, whereas freezing the basis left the loss of physics-informed networks orders of magnitude higher than updating it \citep{wang2026ssesoap}, and refreshing at every step with the current gradient was needed for stable large-batch pretraining of language models \citep{khona2026soap}. Our results single out one variable that, in a controlled setting, changes whether refreshing pays off: whether the curvature moves. It is plausible that these tasks differ in how much their curvature moves during training, but we did not measure this in their settings, so our results do not explain the differences between them.
+Earlier work found that an early basis can suffice for a vision transformer trained with
+eigenvalue-corrected Shampoo \citep{eschenhagen2025purifying}, whereas freezing the basis left the
+loss of physics-informed networks orders of magnitude higher than updating it
+\citep{wang2026ssesoap}, and refreshing at every step with the current gradient was needed for
+stable large-batch pretraining of language models \citep{khona2026soap}. Our results single out one
+variable that, in a controlled setting, changes whether refreshing pays off: whether the curvature
+moves. It is plausible that these tasks differ in how much their curvature moves during training,
+but we did not measure this in their settings, so our results do not explain the differences between
+them.
 
 \subsection{Implications for evaluating refresh schedules}\label{sec:implications}
-Three practices from this study may help other comparisons of refresh schedules, and of optimizer components more generally. First, tune the learning rate for each arm: without this, the sign of the cost of stopping the refresh changed with the branch point (Section~\ref{sec:rob-lr}), in line with earlier warnings about tuning \citep{choi2019empirical,wang2026refresh}. Second, include a positive control in which the refresh should help, so that a small cost of stopping it can be read as a result rather than as an insensitive apparatus. Third, branch from identical optimizer states, with a null pair that checks the branching, so that the comparison isolates what changes after the branch point.
+Three practices from this study may help other comparisons of refresh schedules, and of optimizer
+components more generally. First, tune the learning rate for each arm: without this, the sign of the
+cost of stopping the refresh changed with the branch point (Section~\ref{sec:rob-lr}), in line with
+earlier warnings about tuning \citep{choi2019empirical,wang2026refresh}. Second, include a positive
+control in which the refresh should help, so that a small cost of stopping it can be read as a
+result rather than as an insensitive apparatus. Third, branch from identical optimizer states, with
+a null pair that checks the branching, so that the comparison isolates what changes after the branch
+point.

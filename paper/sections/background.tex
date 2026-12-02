@@ -1,24 +1,67 @@
 \section{Background and Motivation}\label{sec:background}
 
 \subsection{SOAP and its basis refresh}\label{sec:soap}
-For a weight matrix $W \in \mathbb{R}^{m \times n}$ with stochastic gradient $G_t$, SOAP \citep{vyas2025soap} keeps exponential moving averages of the two Shampoo factors, $L_t = \beta L_{t-1} + (1 - \beta)\, G_t G_t^\top$ and $R_t = \beta R_{t-1} + (1 - \beta)\, G_t^\top G_t$, takes their eigenbases $Q_L$ and $Q_R$, and runs Adam on the rotated gradient $Q_L^\top G_t Q_R$: the first and second moments are kept in the rotated coordinates, and the Adam step is rotated back by $Q_L (\cdot) Q_R^\top$. Two parts of SOAP therefore adapt during training: the basis, and the second moment within that basis. The basis is recomputed only every $f$ steps; we call this the \emph{refresh}.
+For a weight matrix $W \in \mathbb{R}^{m \times n}$ with stochastic gradient $G_t$, SOAP
+\citep{vyas2025soap} keeps exponential moving averages of the two Shampoo factors, $L_t = \beta
+L_{t-1} + (1 - \beta)\, G_t G_t^\top$ and $R_t = \beta R_{t-1} + (1 - \beta)\, G_t^\top G_t$, takes
+their eigenbases $Q_L$ and $Q_R$, and runs Adam on the rotated gradient $Q_L^\top G_t Q_R$: the
+first and second moments are kept in the rotated coordinates, and the Adam step is rotated back by
+$Q_L (\cdot) Q_R^\top$. Two parts of SOAP therefore adapt during training: the basis, and the second
+moment within that basis. The basis is recomputed only every $f$ steps; we call this the
+\emph{refresh}.
 
-In the official implementation, which we use unchanged, $f = 10$ by default, and a refresh consists of one step of power iteration on each factor, started from the current basis and followed by a QR decomposition. Before this step, the columns of the basis are re-sorted by their estimated eigenvalues and the second moment is permuted in the same order; the second moment is not rotated into the new basis, whereas the first moment is. The first call computes the bases with an exact eigendecomposition and makes no update.
+In the official implementation, which we use unchanged, $f = 10$ by default, and a refresh consists
+of one step of power iteration on each factor, started from the current basis and followed by a QR
+decomposition. Before this step, the columns of the basis are re-sorted by their estimated
+eigenvalues and the second moment is permuted in the same order; the second moment is not rotated
+into the new basis, whereas the first moment is. The first call computes the bases with an exact
+eigendecomposition and makes no update.
 
-\citet{vyas2025soap} compared refresh frequencies over whole training runs and found that SOAP degrades much more gracefully than Shampoo when refreshes become rarer, which they attribute to the second moment being updated continuously in a slowly changing basis. Whether a refresh helps at a given point of training, and what it follows, is the question of this paper.
+\citet{vyas2025soap} compared refresh frequencies over whole training runs and found that SOAP
+degrades much more gracefully than Shampoo when refreshes become rarer, which they attribute to the
+second moment being updated continuously in a slowly changing basis. Whether a refresh helps at a
+given point of training, and what it follows, is the question of this paper.
 
 \subsection{What moves the basis in linear regression}\label{sec:moves}
-In our tasks (Section~\ref{sec:tasks}), the gradient of a batch of size $b$ is $\bar g = \frac{1}{b} \sum_{i} x_i (x_i^\top e - \xi_i)$ with the residual $e = w - w_\star$. For Gaussian inputs, Isserlis' theorem gives $\mathbb{E}[x x^\top e e^\top x x^\top] = (e^\top H e)\, H + 2\, H e e^\top H$, and therefore
+In our tasks (Section~\ref{sec:tasks}), the gradient of a batch of size $b$ is $\bar g = \frac{1}{b}
+\sum_{i} x_i (x_i^\top e - \xi_i)$ with the residual $e = w - w_\star$. For Gaussian inputs,
+Isserlis' theorem gives $\mathbb{E}[x x^\top e e^\top x x^\top] = (e^\top H e)\, H + 2\, H e e^\top
+H$, and therefore
 \begin{equation}\label{eq:moment}
-  \mathbb{E}\bigl[\bar g \bar g^\top\bigr] = \frac{e^\top H e + \sigma^2}{b}\, H + \Bigl(1 + \frac{1}{b}\Bigr) H e e^\top H .
+  \mathbb{E}\bigl[\bar g \bar g^\top\bigr] = \frac{e^\top H e + \sigma^2}{b}\, H + \Bigl(1 +
+  \frac{1}{b}\Bigr) H e e^\top H .
 \end{equation}
-Our code checks this identity against Monte Carlo samples of the task. With a single output, the left factor is a scalar, and the right factor is an exponential moving average of $\bar g \bar g^\top$. Its expectation thus has two parts. The first is proportional to $H$: its eigenvectors are those of $H$, and they move only if the curvature moves. The second is a rank-one term along $He$, whose direction changes whenever the residual changes, even when $H$ is fixed. In addition, with $\beta = 0.95$ the moving average covers about 20 recent batches, each of which adds the rank-one matrix $\bar g \bar g^\top$; with fewer effective terms than the 64 dimensions, the eigenvectors of the smaller eigenvalues of the factor are poorly determined and fluctuate with sampling noise. When $H$ is fixed, the expected factor changes only through the residual term, so a refresh follows the residual and the sampling noise rather than the curvature; when $H$ rotates, the first part moves as well, and the refresh can follow the curvature. This gives the two manipulations of Section~\ref{sec:method}: holding $H$ fixed (H4) and rotating it (H3, the positive control). The factors are built from gradients with labels; that such statistics need not capture curvature has been argued for the empirical Fisher in general \citep{kunstner2019limitations}.
+Our code checks this identity against Monte Carlo samples of the task. With a single output, the
+left factor is a scalar, and the right factor is an exponential moving average of $\bar g \bar
+g^\top$. Its expectation thus has two parts. The first is proportional to $H$: its eigenvectors are
+those of $H$, and they move only if the curvature moves. The second is a rank-one term along $He$,
+whose direction changes whenever the residual changes, even when $H$ is fixed. In addition, with
+$\beta = 0.95$ the moving average covers about 20 recent batches, each of which adds the rank-one
+matrix $\bar g \bar g^\top$; with fewer effective terms than the 64 dimensions, the eigenvectors of
+the smaller eigenvalues of the factor are poorly determined and fluctuate with sampling noise. When
+$H$ is fixed, the expected factor changes only through the residual term, so a refresh follows the
+residual and the sampling noise rather than the curvature; when $H$ rotates, the first part moves as
+well, and the refresh can follow the curvature. This gives the two manipulations of
+Section~\ref{sec:method}: holding $H$ fixed (H4) and rotating it (H3, the positive control). The
+factors are built from gradients with labels; that such statistics need not capture curvature has
+been argued for the empirical Fisher in general \citep{kunstner2019limitations}.
 
-Figure~\ref{fig:movement} shows that the refreshed basis indeed keeps moving when $H$ is fixed. After the transient that follows the branch point, the median change of the basis per refresh is about \MoveFixedSI{} in S1 and \MoveFixedSII{} in S2 with $H$ fixed, against \MoveRotSI{} and \MoveRotSII{} when $H$ rotates at the primary speed. The movement is as large in S2, which has no repeated eigenvalues, so it is not only a rotation within the degenerate eigenspaces of S1. The figure does not tell whether the movement comes from the residual term of Equation~(\ref{eq:moment}) or from sampling noise; we do not separate the two in this paper.
+Figure~\ref{fig:movement} shows that the refreshed basis indeed keeps moving when $H$ is fixed.
+After the transient that follows the branch point, the median change of the basis per refresh is
+about \MoveFixedSI{} in S1 and \MoveFixedSII{} in S2 with $H$ fixed, against \MoveRotSI{} and
+\MoveRotSII{} when $H$ rotates at the primary speed. The movement is as large in S2, which has no
+repeated eigenvalues, so it is not only a rotation within the degenerate eigenspaces of S1. The
+figure does not tell whether the movement comes from the residual term of Equation~(\ref{eq:moment})
+or from sampling noise; we do not separate the two in this paper.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{fig2_basis_movement}
-  \caption{The refreshed basis keeps moving even when $H$ is fixed (descriptive). Change of the basis of arm A at each refresh ($1 -$ the best-match overlap with the previous refreshed basis: for each previous basis vector, the largest squared inner product with a vector of the new basis, averaged over the 64 vectors and over the refreshes in each 50-call window), after the branch point $\tau = 200$, at the tuned post-branch multiplier of A. Line: median over \NSeeds{} seeds; band: 10th--90th percentile. Data of the confirmatory runs; no test is made on this quantity.}
+  \caption{The refreshed basis keeps moving even when $H$ is fixed (descriptive). Change of the
+  basis of arm A at each refresh ($1 -$ the best-match overlap with the previous refreshed basis:
+  for each previous basis vector, the largest squared inner product with a vector of the new basis,
+  averaged over the 64 vectors and over the refreshes in each 50-call window), after the branch
+  point $\tau = 200$, at the tuned post-branch multiplier of A. Line: median over \NSeeds{} seeds;
+  band: 10th--90th percentile. Data of the confirmatory runs; no test is made on this quantity.}
   \label{fig:movement}
 \end{figure}

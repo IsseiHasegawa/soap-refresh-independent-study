@@ -1,16 +1,58 @@
 \section{Related Work}\label{sec:related}
 
 \paragraph{Shampoo, SOAP and eigenbasis methods.}
-Shampoo keeps one preconditioning matrix for each dimension of the gradient tensor \citep{gupta2018shampoo}. SOAP runs Adam in the eigenbasis of Shampoo's preconditioner and recomputes this basis periodically \citep{vyas2025soap}. Running a diagonal method in a Kronecker-factored eigenbasis goes back to EKFAC, which tracks a diagonal variance in that eigenbasis instead of in the parameter coordinates and allows cheap partial updates \citep{george2018ekfac}. \citet{eschenhagen2025purifying} decompose Shampoo's preconditioner into its eigenbasis and eigenvalues. They argue that learning-rate grafting compensates for the scale and the staleness of Shampoo's eigenvalues, and that updating the eigenvalues frequently while refreshing the eigenbasis only periodically, as SOAP does, removes the need for grafting.
+Shampoo keeps one preconditioning matrix for each dimension of the gradient tensor
+\citep{gupta2018shampoo}. SOAP runs Adam in the eigenbasis of Shampoo's preconditioner and
+recomputes this basis periodically \citep{vyas2025soap}. Running a diagonal method in a
+Kronecker-factored eigenbasis goes back to EKFAC, which tracks a diagonal variance in that
+eigenbasis instead of in the parameter coordinates and allows cheap partial updates
+\citep{george2018ekfac}. \citet{eschenhagen2025purifying} decompose Shampoo's preconditioner into
+its eigenbasis and eigenvalues. They argue that learning-rate grafting compensates for the scale and
+the staleness of Shampoo's eigenvalues, and that updating the eigenvalues frequently while
+refreshing the eigenbasis only periodically, as SOAP does, removes the need for grafting.
 
 \paragraph{When does the basis need refreshing?}
-The evidence differs between settings. Over whole training runs, SOAP degrades much more gracefully than Shampoo when refreshes become rarer \citep{vyas2025soap}. For a vision transformer on Imagewoof trained with eigenvalue-corrected Shampoo, \citet{eschenhagen2025purifying} found that the accuracy of the eigenbasis matters far more early in training than late, and that keeping the basis computed at the start still beat AdamW. In large-batch pretraining of language models, \citet{khona2026soap} traced early instabilities of SOAP to a preconditioner that lags behind the current gradient statistics: the reference implementation refreshes the basis only every few steps and leaves out the current gradient, and the loss landscape changes rapidly early in large-batch training. Refreshing more often did not remove the loss spikes on its own; refreshing at every step with the current gradient included did. For physics-informed neural networks, freezing the basis left the final loss orders of magnitude above that of updating it at every step \citep[e.g.\ $1.8 \times 10^{-2}$ against $1.2 \times 10^{-7}$ on a 2D Boussinesq problem;][]{wang2026ssesoap}. For Shampoo, stale preconditioners save computation but degrade performance and can cause numerical instability \citep{nam2026foam}. These studies differ in optimizer, task and scale, and they compare separate runs with different schedules or update rules. We are not aware of a study that branches SOAP from identical optimizer states to measure what stopping the refresh at a given point costs, or that manipulates what drives the change in the gradient statistics. Our study does both, in a setting where the curvature can be held fixed or rotated; it complements these reports rather than settling them.
+The evidence differs between settings. Over whole training runs, SOAP degrades much more gracefully
+than Shampoo when refreshes become rarer \citep{vyas2025soap}. For a vision transformer on Imagewoof
+trained with eigenvalue-corrected Shampoo, \citet{eschenhagen2025purifying} found that the accuracy
+of the eigenbasis matters far more early in training than late, and that keeping the basis computed
+at the start still beat AdamW. In large-batch pretraining of language models, \citet{khona2026soap}
+traced early instabilities of SOAP to a preconditioner that lags behind the current gradient
+statistics: the reference implementation refreshes the basis only every few steps and leaves out the
+current gradient, and the loss landscape changes rapidly early in large-batch training. Refreshing
+more often did not remove the loss spikes on its own; refreshing at every step with the current
+gradient included did. For physics-informed neural networks, freezing the basis left the final loss
+orders of magnitude above that of updating it at every step \citep[e.g.\ $1.8 \times 10^{-2}$
+against $1.2 \times 10^{-7}$ on a 2D Boussinesq problem;][]{wang2026ssesoap}. For Shampoo, stale
+preconditioners save computation but degrade performance and can cause numerical instability
+\citep{nam2026foam}. These studies differ in optimizer, task and scale, and they compare separate
+runs with different schedules or update rules. We are not aware of a study that branches SOAP from
+identical optimizer states to measure what stopping the refresh at a given point costs, or that
+manipulates what drives the change in the gradient statistics. Our study does both, in a setting
+where the curvature can be held fixed or rotated; it complements these reports rather than settling
+them.
 
 \paragraph{The second moment at a refresh.}
-The official refresh of SOAP permutes the second moment but does not rotate it into the new basis (Section~\ref{sec:soap}). Rotating it exactly is not obviously better: in the experiments of \citet{wang2026ssesoap}, exactly reprojecting the second moment into the new basis produced large transient loss spikes, and their method rescales it instead. Our claims concern the official refresh only.
+The official refresh of SOAP permutes the second moment but does not rotate it into the new basis
+(Section~\ref{sec:soap}). Rotating it exactly is not obviously better: in the experiments of
+\citet{wang2026ssesoap}, exactly reprojecting the second moment into the new basis produced large
+transient loss spikes, and their method rescales it instead. Our claims concern the official refresh
+only.
 
 \paragraph{Fair comparisons of optimizer components.}
-Optimizer comparisons can hinge on how hyperparameters are tuned: the search space may be the most important factor behind the rankings, and changing it can overturn them \citep{choi2019empirical}. For refresh schedules in particular, \citet{wang2026refresh} found, for the Kronecker-preconditioned optimizer Mousse, that two placements of the refreshes exchanged rank as the learning rate rose, so that a comparison at a single learning rate can report either ranking. We therefore tune the post-branch learning rate of each arm (Section~\ref{sec:arms}), and Section~\ref{sec:rob-lr} shows that without this tuning the sign of the cost of stopping the refresh changes with the branch point.
+Optimizer comparisons can hinge on how hyperparameters are tuned: the search space may be the most
+important factor behind the rankings, and changing it can overturn them \citep{choi2019empirical}.
+For refresh schedules in particular, \citet{wang2026refresh} found, for the Kronecker-preconditioned
+optimizer Mousse, that two placements of the refreshes exchanged rank as the learning rate rose, so
+that a comparison at a single learning rate can report either ranking. We therefore tune the
+post-branch learning rate of each arm (Section~\ref{sec:arms}), and Section~\ref{sec:rob-lr} shows
+that without this tuning the sign of the cost of stopping the refresh changes with the branch point.
 
 \paragraph{Gradient statistics and curvature.}
-SOAP builds its factors from minibatch gradients. For the empirical Fisher, which is built in a similar way from gradients with the observed labels, \citet{kunstner2019limitations} argue that it does not generally capture second-order information, unlike the Fisher. Our regression makes one instance of this concrete: with $H$ fixed, the expected factor changes through a term along the residual (Equation~(\ref{eq:moment})), the refreshed basis keeps moving (Figure~\ref{fig:movement}), and stopping the refresh costs less than the tolerance (Section~\ref{sec:res-h4}). We do not test whether the refresh follows the residual term or the sampling noise.
+SOAP builds its factors from minibatch gradients. For the empirical Fisher, which is built in a
+similar way from gradients with the observed labels, \citet{kunstner2019limitations} argue that it
+does not generally capture second-order information, unlike the Fisher. Our regression makes one
+instance of this concrete: with $H$ fixed, the expected factor changes through a term along the
+residual (Equation~(\ref{eq:moment})), the refreshed basis keeps moving (Figure~\ref{fig:movement}),
+and stopping the refresh costs less than the tolerance (Section~\ref{sec:res-h4}). We do not test
+whether the refresh follows the residual term or the sampling noise.

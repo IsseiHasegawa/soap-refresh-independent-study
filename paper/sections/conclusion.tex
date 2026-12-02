@@ -1,2 +1,16 @@
 \section{Conclusion}\label{sec:conclusion}
-We branched SOAP from identical optimizer states in a linear regression where the curvature could be held fixed or rotated. At the primary rotation speed, rotating the curvature raised the cost of stopping the refresh by more than a preset tolerance at every branch point of the primary task, and with the curvature fixed the cost stayed below it there, so in this setting the value of the refresh depended on whether the curvature moved. Because rotating the curvature also kept the residual term large, this does not separate the curvature from the residual. Two further questions remain open: whether, with the curvature fixed, the refresh follows the residual or sampling noise, and why stopping the refresh costs more at the primary speed even though, in the primary task, the refreshed basis did not fit the rotating covariance better along the branch. Answering them, and testing whether the same distinction accounts for the different needs for refreshing reported for larger models, requires manipulations that we did not make here: for example, matching the residual term between fixed and rotating curvature, removing the sampling noise from the statistics of the factors, or giving the frozen arm the true eigenbasis of the current curvature. The protocol of this study, which branches from identical states, checks the branching with a null pair, tunes the learning rate of each arm and includes a positive control, can be carried over to those settings.
+We branched SOAP from identical optimizer states in a linear regression where the curvature could be
+held fixed or rotated. At the primary rotation speed, rotating the curvature raised the cost of
+stopping the refresh by more than a preset tolerance at every branch point of the primary task, and
+with the curvature fixed the cost stayed below it there, so in this setting the value of the refresh
+depended on whether the curvature moved. Because rotating the curvature also kept the residual term
+large, this does not separate the curvature from the residual. Two further questions remain open:
+whether, with the curvature fixed, the refresh follows the residual or sampling noise, and why
+stopping the refresh costs more at the primary speed even though, in the primary task, the refreshed
+basis did not fit the rotating covariance better along the branch. Answering them, and testing
+whether the same distinction accounts for the different needs for refreshing reported for larger
+models, requires manipulations that we did not make here: for example, matching the residual term
+between fixed and rotating curvature, removing the sampling noise from the statistics of the
+factors, or giving the frozen arm the true eigenbasis of the current curvature. The protocol of this
+study, which branches from identical states, checks the branching with a null pair, tunes the
+learning rate of each arm and includes a positive control, can be carried over to those settings.

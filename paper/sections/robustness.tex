@@ -1,33 +1,110 @@
 \section{How Robust Are the Findings?}\label{sec:robust}
-The analyses in this section are not confirmatory, and we do not use them for claims. Sections~\ref{sec:rob-lr} and~\ref{sec:rob-final} report quantities that the preregistration listed as secondary and did not judge; Section~\ref{sec:rob-x1} reports an exploration that we planned after the confirmatory results were known, and Section~\ref{sec:rob-fit} reports analyses of the confirmatory records that we added after an independent review of this report. They show how the results of Section~\ref{sec:results} depend on choices that a reader might make differently.
+The analyses in this section are not confirmatory, and we do not use them for claims.
+Sections~\ref{sec:rob-lr} and~\ref{sec:rob-final} report quantities that the preregistration listed
+as secondary and did not judge; Section~\ref{sec:rob-x1} reports an exploration that we planned
+after the confirmatory results were known, and Section~\ref{sec:rob-fit} reports analyses of the
+confirmatory records that we added after an independent review of this report. They show how the
+results of Section~\ref{sec:results} depend on choices that a reader might make differently.
 
 \subsection{Post-branch learning rate}\label{sec:rob-lr}
-Figure~\ref{fig:mult1} compares $\Delta_{BA}$ with $H$ fixed at the tuned post-branch multipliers with $\Delta_{BA}$ when the post-branch learning rate is left unchanged, that is, with a multiplier of 1 for both arms. Without retuning, the sign of the cost of stopping the refresh depends on the branch point. At $\tau = 200$, stopping the refresh appears clearly beneficial ($\MoneCISIa$ in S1 and $\MoneCISIIa$ in S2). At $\tau = 1500$ it appears costly ($\MoneCISIc$ in S1 and $\MoneCISIIc$ in S2, where the whole interval lies above the tolerance $\delta = \deltaSIIc$). With the tuned multipliers, the large negative value at $\tau = 200$ disappears and the positive value at $\tau = 1500$ turns negative (Section~\ref{sec:res-h4}). The same signs appear on the new seeds of exploration X1b (for example $\MoneNewMSIa$ in S1 at $\tau = 200$ and $\MoneNewMSIc$ at $\tau = 1500$; Section~\ref{sec:rob-x1}). A comparison at a single post-branch learning rate could therefore report that stopping the refresh helps or that it hurts, depending on when it is stopped. A dependence of the same kind on the learning rate has been reported for the placement of refreshes in language-model training \citep{wang2026refresh}.
+Figure~\ref{fig:mult1} compares $\Delta_{BA}$ with $H$ fixed at the tuned post-branch multipliers
+with $\Delta_{BA}$ when the post-branch learning rate is left unchanged, that is, with a multiplier
+of 1 for both arms. Without retuning, the sign of the cost of stopping the refresh depends on the
+branch point. At $\tau = 200$, stopping the refresh appears clearly beneficial ($\MoneCISIa$ in S1
+and $\MoneCISIIa$ in S2). At $\tau = 1500$ it appears costly ($\MoneCISIc$ in S1 and $\MoneCISIIc$
+in S2, where the whole interval lies above the tolerance $\delta = \deltaSIIc$). With the tuned
+multipliers, the large negative value at $\tau = 200$ disappears and the positive value at $\tau =
+1500$ turns negative (Section~\ref{sec:res-h4}). The same signs appear on the new seeds of
+exploration X1b (for example $\MoneNewMSIa$ in S1 at $\tau = 200$ and $\MoneNewMSIc$ at $\tau =
+1500$; Section~\ref{sec:rob-x1}). A comparison at a single post-branch learning rate could therefore
+report that stopping the refresh helps or that it hurts, depending on when it is stopped. A
+dependence of the same kind on the learning rate has been reported for the placement of refreshes in
+language-model training \citep{wang2026refresh}.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{fig5_multiplier_one}
-  \caption{$\Delta_{BA}$ with $H$ fixed when the post-branch learning rate is tuned for each arm (filled) and when it is left unchanged (multiplier 1, open; a preregistered secondary quantity that was not judged). Dashed: $\delta$. Means and two-sided 99\% intervals over \NSeeds{} seeds.}
+  \caption{$\Delta_{BA}$ with $H$ fixed when the post-branch learning rate is tuned for each arm
+  (filled) and when it is left unchanged (multiplier 1, open; a preregistered secondary quantity
+  that was not judged). Dashed: $\delta$. Means and two-sided 99\% intervals over \NSeeds{} seeds.}
   \label{fig:mult1}
 \end{figure}
 
 \subsection{Final loss instead of area}\label{sec:rob-final}
-The metric $M$ integrates the excess loss after the branch point. With the $\log_{10}$ of the final excess loss instead, $\Delta_{BA}$ in S1 is negative at all three branch points ($\FbaCISIa$, $\FbaCISIb$ and $\FbaCISIc$), in the same direction as the results for H4. In S2 the two metrics disagree. At $\tau = 200$, $\Delta_{BA}$ is positive with $M$ ($\DbaCISIIa$) but negative with the final loss ($\FbaCISIIa$); at $\tau = 600$, it cannot be distinguished from zero with $M$ ($\DbaCISIIb$) but marginally positive with the final loss ($\FbaCISIIb$; the lower limit rounds to zero). The rotation effect on the final loss is positive in S1 at all three branch points, and in S2 it cannot be distinguished from zero at $\tau = 600$ ($\FeCISIIb$). The tolerances were set for $M$, so we attach no judgment to the final loss.
+The metric $M$ integrates the excess loss after the branch point. With the $\log_{10}$ of the final
+excess loss instead, $\Delta_{BA}$ in S1 is negative at all three branch points ($\FbaCISIa$,
+$\FbaCISIb$ and $\FbaCISIc$), in the same direction as the results for H4. In S2 the two metrics
+disagree. At $\tau = 200$, $\Delta_{BA}$ is positive with $M$ ($\DbaCISIIa$) but negative with the
+final loss ($\FbaCISIIa$); at $\tau = 600$, it cannot be distinguished from zero with $M$
+($\DbaCISIIb$) but marginally positive with the final loss ($\FbaCISIIb$; the lower limit rounds to
+zero). The rotation effect on the final loss is positive in S1 at all three branch points, and in S2
+it cannot be distinguished from zero at $\tau = 600$ ($\FeCISIIb$). The tolerances were set for $M$,
+so we attach no judgment to the final loss.
 
 \subsection{Range of multipliers and new seeds}\label{sec:rob-x1}
-The post-branch multipliers were chosen in the pilot from a wider grid in steps of $\sqrt{2}$, and the confirmatory runs ran most arms at the chosen multiplier and its two neighbours on this grid. On the confirmatory seeds, \NArmsEnd{} of the \NArmsNeigh{} arms that were run at all three values had their best value at an end of this range. In an exploration (X1; Appendix~\ref{app:x1}), we added two more values of the $\sqrt{2}$ grid on that side, and repeated this up to three times, first on the confirmatory seeds (X1a) and then on \NSeeds{} new seeds after rerunning the whole design (X1b, seeds 200--379; how to read X1b was fixed after X1a and before X1b ran). In both, \NInsideA{} of the \NArmsNeigh{} arms ended with their best value inside the tried range, and the remaining arm, arm C of the other preregistered test (Appendix~\ref{app:h2}) in S2 at $\tau = 600$, was capped by divergence at the next larger multiplier.
+The post-branch multipliers were chosen in the pilot from a wider grid in steps of $\sqrt{2}$, and
+the confirmatory runs ran most arms at the chosen multiplier and its two neighbours on this grid. On
+the confirmatory seeds, \NArmsEnd{} of the \NArmsNeigh{} arms that were run at all three values had
+their best value at an end of this range. In an exploration (X1; Appendix~\ref{app:x1}), we added
+two more values of the $\sqrt{2}$ grid on that side, and repeated this up to three times, first on
+the confirmatory seeds (X1a) and then on \NSeeds{} new seeds after rerunning the whole design (X1b,
+seeds 200--379; how to read X1b was fixed after X1a and before X1b ran). In both, \NInsideA{} of the
+\NArmsNeigh{} arms ended with their best value inside the tried range, and the remaining arm, arm C
+of the other preregistered test (Appendix~\ref{app:h2}) in S2 at $\tau = 600$, was capped by
+divergence at the next larger multiplier.
 
-We then re-chose the multipliers in \NAltAnalyses{} ways: on each seed set, the best of the three values, the best in the extended range, choosing on one half of the seeds and measuring on the other half (both ways), and choosing on one seed set and measuring on the other; and, on the new seeds, the registered multipliers. In every one of these analyses, H3 at the primary speed and H4 in S1 stayed supported at all three branch points. These analyses are not independent of each other: on both seed sets, the best in the extended range chose the same multipliers as the best of three for all \NXoneJudg{} judgments, choosing on the other seed set chose the same multipliers for \NXoneCrossSame{} of them, and the half splits reuse the same seeds. They show that the judgments do not hinge on which of these nearby choices is made; they are not \NAltAnalyses{} independent confirmations. Applying the registered analysis unchanged to the new seeds reproduced all \NSameLabels{} judgments of H3 and H4 (Figure~\ref{fig:newseeds}), the outcome of every manipulation check and the pairs that meet the preregistered condition for reading the gain as tracking the curvature. The judgments that did change with the choice of multipliers are all secondary: H3 at the secondary speed in S1 at $\tau = 600$ and in S2 at $\tau = 200$ and $600$, and, in S2 at $\tau = 1500$, H3 at the primary speed, which became undetermined whenever the multipliers were re-chosen, so that H4 was no longer interpreted there. In S2 at $\tau = 600$, H4 stayed supported, but in all ten analyses that re-chose the multipliers the mean of $\Delta_{BA}$ became positive, with its interval above zero and below $\delta$. X1 is exploratory, and X1b is not a preregistered replication.
+We then re-chose the multipliers in \NAltAnalyses{} ways: on each seed set, the best of the three
+values, the best in the extended range, choosing on one half of the seeds and measuring on the other
+half (both ways), and choosing on one seed set and measuring on the other; and, on the new seeds,
+the registered multipliers. In every one of these analyses, H3 at the primary speed and H4 in S1
+stayed supported at all three branch points. These analyses are not independent of each other: on
+both seed sets, the best in the extended range chose the same multipliers as the best of three for
+all \NXoneJudg{} judgments, choosing on the other seed set chose the same multipliers for
+\NXoneCrossSame{} of them, and the half splits reuse the same seeds. They show that the judgments do
+not hinge on which of these nearby choices is made; they are not \NAltAnalyses{} independent
+confirmations. Applying the registered analysis unchanged to the new seeds reproduced all
+\NSameLabels{} judgments of H3 and H4 (Figure~\ref{fig:newseeds}), the outcome of every manipulation
+check and the pairs that meet the preregistered condition for reading the gain as tracking the
+curvature. The judgments that did change with the choice of multipliers are all secondary: H3 at the
+secondary speed in S1 at $\tau = 600$ and in S2 at $\tau = 200$ and $600$, and, in S2 at $\tau =
+1500$, H3 at the primary speed, which became undetermined whenever the multipliers were re-chosen,
+so that H4 was no longer interpreted there. In S2 at $\tau = 600$, H4 stayed supported, but in all
+ten analyses that re-chose the multipliers the mean of $\Delta_{BA}$ became positive, with its
+interval above zero and below $\delta$. X1 is exploratory, and X1b is not a preregistered
+replication.
 
 \subsection{How well do the bases fit the rotating covariance?}\label{sec:rob-fit}
-The manipulation check compares the two bases with each other. Table~\ref{tab:kappa} gives $\log_{10}\kappa$ itself, which tells how well each basis fits $H_t$; this table and the rest of this subsection were added after an independent review of this report. Without preconditioning, $\log_{10}\kappa(H_t) = 3$. With $H$ fixed, both bases brought it down to \KapFix{}. At the primary speed in S1, neither did: $\log_{10}\kappa$ was \KapRotSIA{} for A and \KapRotSIB{} for B, slightly above the value without preconditioning. In S2 at $\tau = 200$ and $600$ it was \KapRotSIIA{} for A and \KapRotSIIB{} for B, so the check passed there by a small margin between two bases that both fit $H_t$ poorly. At the secondary speed, the refreshed basis did fit better (\KapRottSIA{} for A against \KapRottSIB{} for B in S1), and $E_2$ was smaller than $E$ at the primary speed in every pair (Table~\ref{tab:numbers}); both differences go with the slower rotation.
+The manipulation check compares the two bases with each other. Table~\ref{tab:kappa} gives
+$\log_{10}\kappa$ itself, which tells how well each basis fits $H_t$; this table and the rest of
+this subsection were added after an independent review of this report. Without preconditioning,
+$\log_{10}\kappa(H_t) = 3$. With $H$ fixed, both bases brought it down to \KapFix{}. At the primary
+speed in S1, neither did: $\log_{10}\kappa$ was \KapRotSIA{} for A and \KapRotSIB{} for B, slightly
+above the value without preconditioning. In S2 at $\tau = 200$ and $600$ it was \KapRotSIIA{} for A
+and \KapRotSIIB{} for B, so the check passed there by a small margin between two bases that both fit
+$H_t$ poorly. At the secondary speed, the refreshed basis did fit better (\KapRottSIA{} for A
+against \KapRottSIB{} for B in S1), and $E_2$ was smaller than $E$ at the primary speed in every
+pair (Table~\ref{tab:numbers}); both differences go with the slower rotation.
 
-The records contain $\kappa$ every 50 calls, so the fit can also be followed along the branch. At the primary speed in S1, the mean of $d$ over the seeds was above zero only at the first recorded call after the branch point and below zero at every later call, at all three branch points: the frozen basis fit $H_t$ slightly better along the whole branch, not only at the last call. The pilot shows the same pattern across speeds (Table~\ref{tab:speeds}): up to the primary speed, as the speed increased, the refreshed basis fit $H_t$ less and less well while the rotation effect grew; beyond it, the effect fell. Both follow from faster rotation, so this pattern alone does not show that a worse fit makes the effect larger. At the primary speed, then, a large rotation effect came without a better fit of the refreshed basis in S1, and with only a slightly better one in S2 at $\tau = 200$ and $600$, as $\kappa$ measures it (Section~\ref{sec:cannot}); in S2 at $\tau = 1500$, whose primary speed is slower, the refreshed basis did fit clearly better.
+The records contain $\kappa$ every 50 calls, so the fit can also be followed along the branch. At
+the primary speed in S1, the mean of $d$ over the seeds was above zero only at the first recorded
+call after the branch point and below zero at every later call, at all three branch points: the
+frozen basis fit $H_t$ slightly better along the whole branch, not only at the last call. The pilot
+shows the same pattern across speeds (Table~\ref{tab:speeds}): up to the primary speed, as the speed
+increased, the refreshed basis fit $H_t$ less and less well while the rotation effect grew; beyond
+it, the effect fell. Both follow from faster rotation, so this pattern alone does not show that a
+worse fit makes the effect larger. At the primary speed, then, a large rotation effect came without
+a better fit of the refreshed basis in S1, and with only a slightly better one in S2 at $\tau = 200$
+and $600$, as $\kappa$ measures it (Section~\ref{sec:cannot}); in S2 at $\tau = 1500$, whose primary
+speed is slower, the refreshed basis did fit clearly better.
 
 \begin{table}[t]
   \centering
   \small
-  \caption{How well each basis fits $H_t$: $\log_{10}\kappa$ at the last call, where $\kappa$ is the condition number of $H_t$ after diagonal preconditioning in the basis of the arm. Means over \NSeeds{} seeds at the registered multipliers, with $H$ fixed and with $H$ rotating at the primary and the secondary speed (added after the results; descriptive). Without preconditioning, $\log_{10}\kappa(H_t) = 3$; smaller values mean a better fit.}
+  \caption{How well each basis fits $H_t$: $\log_{10}\kappa$ at the last call, where $\kappa$ is the
+  condition number of $H_t$ after diagonal preconditioning in the basis of the arm. Means over
+  \NSeeds{} seeds at the registered multipliers, with $H$ fixed and with $H$ rotating at the primary
+  and the secondary speed (added after the results; descriptive). Without preconditioning,
+  $\log_{10}\kappa(H_t) = 3$; smaller values mean a better fit.}
   \label{tab:kappa}
   \input{tables/tabE1_kappa}
 \end{table}
