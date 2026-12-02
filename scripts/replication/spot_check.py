@@ -13,7 +13,8 @@ one: every loss value of every recorded step, the M values, the divergence flags
 
 Bitwise identity is expected only in the environment of the runs (Linux aarch64, Python 3.10.12, PyTorch 2.14.1+cpu,
 NumPy 2.2.6; see REPLICATION.md). On other hardware or versions, floating-point results can differ slightly; the
-script then reports the largest absolute difference instead of failing silently.
+script then reports, per recorded quantity, how many values differ, the largest relative difference, and any value
+that is finite on one side only.
 
 The script sets OMP_NUM_THREADS=1 and OPENBLAS_NUM_THREADS=1 (unless they are already set): with 4 worker processes
 each using several BLAS threads, the check ran about 3.5 times slower, and with one thread per process the re-run jobs
@@ -72,28 +73,61 @@ def check(item):
     result = run_seed(job["spec"], job["seed"], job["lr"], taus=job["taus"], branches=job["branches"],
                       sigma=job["sigma"], n_calls=job["n_calls"])
     result = json.loads(json.dumps(result))  # the same JSON round trip as the committed record
-    return (name, job) + compare(result, committed)
+    n, stats = compare(result, committed)
+    return name, job, n, stats
 
 
-def compare(a, b, path="result"):
-    """Number of differing leaves, largest absolute difference of numeric leaves, first differing path."""
+def leaf_name(path):
+    """The name of the recorded quantity of a path, e.g. 'excess' for result[0].series[5].excess."""
+    return path.rsplit(".", 1)[-1].split("[")[0]
+
+
+def compare(a, b, path="result", stats=None):
+    """Compare two records value for value. Returns the number of differing values and fills stats (per quantity:
+    count, largest relative difference among values finite on both sides, and values finite on one side only)."""
+    stats = {} if stats is None else stats
+    n = 0
     if isinstance(a, dict) and isinstance(b, dict):
         if a.keys() != b.keys():
-            return 1, math.inf, path + " (keys)"
-        out = [compare(a[k], b[k], f"{path}.{k}") for k in a]
-    elif isinstance(a, list) and isinstance(b, list):
+            st = stats.setdefault("(keys)", {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": path})
+            st["n"] += 1
+            return 1, stats
+        for k in a:
+            n += compare(a[k], b[k], f"{path}.{k}", stats)[0]
+        return n, stats
+    if isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
-            return 1, math.inf, path + " (length)"
-        out = [compare(x, y, f"{path}[{i}]") for i, (x, y) in enumerate(zip(a, b))]
-    elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
-        if a == b or (isinstance(a, float) and isinstance(b, float) and math.isnan(a) and math.isnan(b)):
-            return 0, 0.0, None
-        return 1, abs(a - b) if math.isfinite(a) and math.isfinite(b) else math.inf, path
+            st = stats.setdefault("(length)", {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": path})
+            st["n"] += 1
+            return 1, stats
+        for i, (x, y) in enumerate(zip(a, b)):
+            n += compare(x, y, f"{path}[{i}]", stats)[0]
+        return n, stats
+    numeric = (isinstance(a, (int, float)) and isinstance(b, (int, float))
+               and not isinstance(a, bool) and not isinstance(b, bool))
+    if numeric and (a == b or (isinstance(a, float) and isinstance(b, float) and math.isnan(a) and math.isnan(b))):
+        return 0, stats
+    if not numeric and a == b:
+        return 0, stats
+    st = stats.setdefault(leaf_name(path), {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": None})
+    st["n"] += 1
+    if numeric and math.isfinite(a) and math.isfinite(b):
+        st["rel"] = max(st["rel"], abs(a - b) / max(abs(a), abs(b), 1e-300))
     else:
-        return (0, 0.0, None) if a == b else (1, math.inf, path)
-    n = sum(o[0] for o in out)
-    first = next((o[2] for o in out if o[2]), None)
-    return n, max([o[1] for o in out] or [0.0]), first
+        st["nonfinite" if numeric else "other"] += 1
+        if st["example"] is None:
+            st["example"] = f"{path}: this run {a!r}, record {b!r}"
+    return 1, stats
+
+
+def merge(total, stats):
+    for k, st in stats.items():
+        t = total.setdefault(k, {"n": 0, "rel": 0.0, "nonfinite": 0, "other": 0, "example": None})
+        t["n"] += st["n"]
+        t["rel"] = max(t["rel"], st["rel"])
+        t["nonfinite"] += st["nonfinite"]
+        t["other"] += st["other"]
+        t["example"] = t["example"] or st["example"]
 
 
 def batches(items, size):
@@ -132,9 +166,10 @@ def main():
 
     items = ((name, rec["job"], rec["result"]) for name in a.folders for rec in records(base / name, seeds))
     n_jobs = bad = 0
+    total = {}
     with Pool(a.processes) as pool:
         for batch in batches(items, 4 * a.processes):  # bounded memory: a record holds every step of a run
-            for name, job, n, worst, first in pool.map(check, batch):
+            for name, job, n, stats in pool.map(check, batch):
                 n_jobs += 1
                 taus = ",".join(map(str, job["taus"]))
                 what = f"{name:18s} {job['spec']} seed {job['seed']} tau {taus:12s}"
@@ -142,11 +177,22 @@ def main():
                     print(f"identical  {what}", flush=True)
                 else:
                     bad += 1
-                    print(f"DIFFERENT  {what} {n} values differ, largest |difference| {worst:.3g}, first at {first}",
-                          flush=True)
+                    rel = max(st["rel"] for st in stats.values())
+                    nonfinite = sum(st["nonfinite"] for st in stats.values())
+                    print(f"DIFFERENT  {what} {n} values differ; largest relative difference {rel:.3g}"
+                          + (f"; {nonfinite} finite on one side only" if nonfinite else ""), flush=True)
+                    merge(total, stats)
     if n_jobs == 0:
         sys.exit("no committed job matches the selected seeds and folders")
     print(f"{n_jobs - bad} of {n_jobs} jobs identical to the committed records")
+    if total:
+        print("differences by recorded quantity: values that differ, largest relative difference among values finite on "
+              "both sides, numbers finite on one side only, other values (flags, digests) that differ")
+        for k, st in sorted(total.items()):
+            print(f"  {k:16s} {st['n']:7d}  {st['rel']:9.3g}  {st['nonfinite']:6d}  {st['other']:6d}")
+        for k, st in sorted(total.items()):
+            if st["example"] and (st["nonfinite"] or st["other"]):
+                print(f"  example ({k}): {st['example']}")
     sys.exit(0 if bad == 0 else 1)
 
 
