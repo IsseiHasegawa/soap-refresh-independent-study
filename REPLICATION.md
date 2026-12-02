@@ -54,7 +54,9 @@ python3 scripts/replication/compare_r2_numbers.py /tmp/r2_check/R2_numbers.json
   identical runs, differ), and writes `R2_numbers.md` and `R2_numbers.json`. Always pass `--out`: by default it
   overwrites the committed output. With `--deviation`, the Markdown file starts with a note listing the overridden
   checks, and the JSON file records them under `deviation`; `compare_r2_numbers.py` compares everything else with
-  `results/regression_r2/R2_numbers.json` and should print `identical`.
+  `results/regression_r2/R2_numbers.json` and should print `identical`. On another platform the last digits of
+  floating-point results can differ; the script then reports how many numbers differ, by how much at most, and
+  whether every judgment, label and flag is the same.
 - The exploratory analysis X1 (`scripts/explore/x1_mult.py analyze`, Appendix D of the report) checks the same commits
   and has no override, so it cannot be re-run in this repository. Its outputs are in `results/explore_mult_2026-11-27/`,
   and level 2 rebuilds the tables and figures of the report from them.
