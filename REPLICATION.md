@@ -109,7 +109,7 @@ cd paper && latexmk -pdf main.tex
   value quoted in the text (no result value in the report is typed by hand; counts such as "in all six pairs" are
   written in the text). `make_figures.py` writes the figures as PDF (for
   LaTeX) and PNG. With Matplotlib 3.10.9, `git status` shows no change: the files are byte-identical.
-- `latexmk` builds `paper/main.pdf` (22 pages). The new file differs in its bytes from the committed one, because the
+- `latexmk` builds `paper/main.pdf` (25 pages). The new file differs in its bytes from the committed one, because the
   build date is embedded, so `git status` then shows `paper/main.pdf` as modified; its text is the same (compare the
   output of `pdftotext`). The first LaTeX pass prints undefined-reference warnings that the later passes resolve.
 
@@ -189,3 +189,7 @@ On 2026-12-02, in a fresh clone of this repository (commit `03e6bf7`), in the en
 `spot_check.py --all` was not run in this check. Before this repository was made, the same checks, with the analyses
 run without `--deviation`, passed in the research repository, and the reviewers of the report re-ran the jobs of
 seeds 1000, 1090, 1093 and 1179 there; every job was identical to the committed records.
+
+On 2026-12-08, the introduction of the report was divided into three subsections (key terminology, scope and
+assumptions, and the current state of the art). Of the sources of the report, only `paper/sections/introduction.tex`
+changed, and `latexmk` built the report (25 pages) without warnings.
