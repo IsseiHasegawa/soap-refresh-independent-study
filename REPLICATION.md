@@ -190,6 +190,7 @@ On 2026-12-02, in a fresh clone of this repository (commit `03e6bf7`), in the en
 run without `--deviation`, passed in the research repository, and the reviewers of the report re-ran the jobs of
 seeds 1000, 1090, 1093 and 1179 there; every job was identical to the committed records.
 
-On 2026-12-08, the introduction of the report was divided into three subsections (key terminology, scope and
-assumptions, and the current state of the art). Of the sources of the report, only `paper/sections/introduction.tex`
-changed, and `latexmk` built the report (25 pages) without warnings.
+On 2026-12-08, the introduction of the report was reorganized into six subsections (motivation, current state of the
+art, goals and contributions, scope and assumptions, key terminology, and thesis organization). Of the sources of
+the report, only `paper/sections/introduction.tex` changed, and `latexmk` built the report (25 pages) without
+warnings.

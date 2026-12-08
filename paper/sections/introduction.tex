@@ -1,20 +1,44 @@
 \section{Introduction}\label{sec:intro}
+
+\subsection{Motivation}\label{sec:motivation}
 SOAP runs Adam in the eigenbasis of Shampoo's preconditioner \citep{vyas2025soap}. Two of its parts
 adapt during training: the eigenbasis, which is recomputed from moving averages of gradient outer
 products every few steps, and the second moment, which Adam updates at every step within that basis.
 Recomputing the basis, which we call the \emph{refresh}, requires an eigendecomposition or an
 approximation of one; as for Shampoo, the most direct way to reduce this cost is to do it less often
 \citep{vyas2025soap}. Whether the refresh is needed, and when, is therefore a practical question.
-Published reports answer it in different ways, and because they compare separate runs, they do not
-isolate what makes the refresh worth its cost (Section~\ref{sec:sota}).
 
-We start from what the refresh follows. The factors of SOAP are moving averages of gradient
-statistics, and these statistics can change for different reasons. In linear regression with
-Gaussian inputs, their expectation has a part proportional to the input covariance $H$, which
-changes only when the curvature changes, and a part along the residual, which changes as training
-proceeds even when $H$ is fixed (Section~\ref{sec:moves}). This suggests that the value of the
-refresh could depend on which of the two drives the change, and the regression lets us control the
-curvature directly. We ask:
+To see when the refresh could matter, consider what it follows. The factors of SOAP are moving
+averages of gradient statistics, and these statistics can change for different reasons. In linear
+regression with Gaussian inputs, their expectation has a part proportional to the input covariance
+$H$, which changes only when the curvature changes, and a part along the residual, which changes as
+training proceeds even when $H$ is fixed (Section~\ref{sec:moves}). This suggests that the value of
+the refresh could depend on which of the two drives the change, and the regression lets us control
+the curvature directly.
+
+\subsection{Current state of the art}\label{sec:sota}
+The evidence on whether the refresh is needed points in different directions. Over whole training
+runs, SOAP degrades much more gracefully than Shampoo when refreshes become rarer
+\citep{vyas2025soap}, and for a vision transformer trained with eigenvalue-corrected Shampoo, an
+eigenbasis computed at the start of training still beat AdamW \citep{eschenhagen2025purifying}. In
+contrast, early instabilities of SOAP in large-batch pretraining of language models disappeared only
+when the basis was refreshed at every step with the current gradient \citep{khona2026soap}; for
+physics-informed networks, freezing the basis left the final loss orders of magnitude higher
+\citep{wang2026ssesoap}; and for Shampoo, stale preconditioners save computation but degrade
+performance and can cause numerical instability \citep{nam2026foam}.
+
+These studies differ in task, optimizer and scale, and they compare separate runs with different
+schedules or update rules, so they do not isolate what makes the refresh worth its cost. Such
+comparisons also depend on how the learning rate is set: for the Kronecker-preconditioned optimizer
+Mousse, two placements of the refreshes exchanged rank as the learning rate rose
+\citep{wang2026refresh}, and changing the search space of the hyperparameters can overturn the
+ranking of optimizers \citep{choi2019empirical}. We are not aware of a study that branches SOAP from
+identical optimizer states to measure what stopping the refresh at a given point costs, or that
+manipulates what drives the change in the gradient statistics. Section~\ref{sec:related} discusses
+these and other related works in more detail.
+
+\subsection{Goals and contributions}\label{sec:goals}
+The goal of this study is to answer the following question:
 \begin{quote}
 \emph{Does whether SOAP's basis refresh helps depend on what drives the change in the gradient
 statistics, curvature or residuals?}
@@ -30,7 +54,22 @@ meaningful cost'' is set from the value of the basis measured in a pilot, and th
 tolerances, tests and the number of seeds were preregistered before the confirmatory runs on
 \NSeeds{} seeds.
 
-Our findings are as follows.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_design}
+  \caption{Design. A SOAP run is stopped after update $\tau$ and continued from the same checkpoint
+  (parameters and the full optimizer state) in several arms: A keeps the official refresh every 10
+  steps, A$'$ continues with the learning rate unchanged and must equal the run that was not stopped
+  (null pair), B keeps the basis of $\tau$, and B$_\text{id}$ replaces it with the identity, which
+  measures the value of the basis and sets the tolerance $\delta$. With the input covariance $H$
+  fixed after $\tau$, we test whether stopping the refresh costs less than $\delta$ (H4); with $H$
+  rotating, whether the cost rises, relative to fixed $H$, by more than $\delta$ (H3, the positive
+  control). $M$ is the $\log_{10}$ of the area of the excess loss after $\tau$.}
+  \label{fig:design}
+\end{figure}
+
+We make two contributions: an answer to this question from preregistered tests, and a protocol for
+comparing refresh schedules. The answer rests on the following findings.
 \begin{itemize}
   \item At the primary rotation speed, chosen in the pilot as the one with the largest effect, the
   cost of stopping the refresh rises, relative to fixed curvature, by more than the tolerance at
@@ -57,31 +96,44 @@ moved, although the design does not separate the curvature from the residual
 (Section~\ref{sec:scope}). The preregistration contained one more hypothesis, H2: that freezing
 Adam's second moment as well as the basis would cost after the branch point. It was refuted at all
 three branch points of the primary task, since freezing the second moment lowered $M$ instead
-(Appendix~\ref{app:h2}). Beyond the answer, the study gives a protocol for comparing refresh
-schedules: branch from identical states, tune the learning rate of each arm, and include a positive
-control (Section~\ref{sec:implications}).
+(Appendix~\ref{app:h2}). The protocol is to branch from identical optimizer states, tune the
+learning rate of each arm, and include a positive control (Section~\ref{sec:implications}).
 
-The rest of this section defines the terms we use (Section~\ref{sec:terms}), states the scope of our
-claims and the assumptions behind them (Section~\ref{sec:scope}), and summarizes the current state
-of the art (Section~\ref{sec:sota}). Section~\ref{sec:background} describes the refresh and what
-moves the basis in regression, Section~\ref{sec:method} the design and the decision rules, and
-Section~\ref{sec:results} the preregistered results. Section~\ref{sec:robust} reports analyses that
-are not confirmatory, and Sections~\ref{sec:related}--\ref{sec:limitations} discuss related work,
-the answer and its limits.
+\subsection{Scope and assumptions}\label{sec:scope}
+\paragraph{Scope.}
+Our claims concern what the official refresh does to SOAP's own training in one apparatus: a $1
+\times 64$ linear regression with Gaussian inputs, two spectra with condition number $10^3$, one
+level of label noise, batches of 32, 3000 calls with a cosine schedule and $\beta = 0.95$
+(Section~\ref{sec:tasks}). They hold for post-branch learning rates tuned for each arm, for the area
+metric $M$ and for the tolerances set in the pilot, and they concern means over seeds, not
+individual seeds. The regression is an apparatus for studying what the refresh does, not a task for
+which SOAP is designed; we make no claim about language models or other networks.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{fig1_design}
-  \caption{Design. A SOAP run is stopped after update $\tau$ and continued from the same checkpoint
-  (parameters and the full optimizer state) in several arms: A keeps the official refresh every 10
-  steps, A$'$ continues with the learning rate unchanged and must equal the run that was not stopped
-  (null pair), B keeps the basis of $\tau$, and B$_\text{id}$ replaces it with the identity, which
-  measures the value of the basis and sets the tolerance $\delta$. With the input covariance $H$
-  fixed after $\tau$, we test whether stopping the refresh costs less than $\delta$ (H4); with $H$
-  rotating, whether the cost rises, relative to fixed $H$, by more than $\delta$ (H3, the positive
-  control). $M$ is the $\log_{10}$ of the area of the excess loss after $\tau$.}
-  \label{fig:design}
-\end{figure}
+\paragraph{Assumptions.}
+The design rests on the following assumptions.
+\begin{itemize}
+  \item \emph{The curvature can be set directly.} In linear regression with the squared loss, the
+  Hessian of the population loss is the input covariance $H$, so holding $H$ fixed holds the
+  curvature fixed, and rotating $H$ moves the curvature without changing its eigenvalues.
+  \item \emph{Branching isolates the intervention.} Every arm continues from the same parameters,
+  optimizer state, random-number state and position in the data stream, so the arms differ only in
+  what is done after the branch point. The null pair checks that branching by itself changes
+  nothing.
+  \item \emph{The tolerance is a convention.} The fraction of one half in $\delta$ follows the
+  convention that the FDA guidance on non-inferiority trials describes for cardiovascular trials
+  \citep{fda2016noninferiority}; we borrow it as a design choice, not as a value derived for this
+  setting. H3 and H4 are judged against $\delta$, not against zero.
+  \item \emph{The post-branch learning rates are tuned well enough.} The multipliers were chosen in
+  the pilot on a grid in steps of $\sqrt{2}$ and fixed for the confirmatory runs. The results depend
+  on them (Section~\ref{sec:rob-lr}), and whether a wider range or other seeds would change the
+  judgments was examined only in an exploration (Section~\ref{sec:rob-x1}).
+\end{itemize}
+
+\paragraph{What the design does not separate.}
+Rotating $H$ also kept the loss, and with it the residual term of the gradient statistics, larger
+than with $H$ fixed, so the design does not separate the curvature from the residual. With $H$
+fixed, we did not separate the residual from the sampling noise as the source of the movement of the
+basis. Section~\ref{sec:limitations} discusses these and the other limits.
 
 \subsection{Key terminology}\label{sec:terms}
 We use the following terms throughout the paper; Sections~\ref{sec:background} and~\ref{sec:method}
@@ -145,59 +197,16 @@ give their formal definitions.
   analyses of Section~\ref{sec:robust} are not confirmatory, and we do not use them for claims.
 \end{description}
 
-\subsection{Scope and assumptions}\label{sec:scope}
-\paragraph{Scope.}
-Our claims concern what the official refresh does to SOAP's own training in one apparatus: a $1
-\times 64$ linear regression with Gaussian inputs, two spectra with condition number $10^3$, one
-level of label noise, batches of 32, 3000 calls with a cosine schedule and $\beta = 0.95$
-(Section~\ref{sec:tasks}). They hold for post-branch learning rates tuned for each arm, for the area
-metric $M$ and for the tolerances set in the pilot, and they concern means over seeds, not
-individual seeds. The regression is an apparatus for studying what the refresh does, not a task for
-which SOAP is designed; we make no claim about language models or other networks.
-
-\paragraph{Assumptions.}
-The design rests on the following assumptions.
-\begin{itemize}
-  \item \emph{The curvature can be set directly.} In linear regression with the squared loss, the
-  Hessian of the population loss is the input covariance $H$, so holding $H$ fixed holds the
-  curvature fixed, and rotating $H$ moves the curvature without changing its eigenvalues.
-  \item \emph{Branching isolates the intervention.} Every arm continues from the same parameters,
-  optimizer state, random-number state and position in the data stream, so the arms differ only in
-  what is done after the branch point. The null pair checks that branching by itself changes
-  nothing.
-  \item \emph{The tolerance is a convention.} The fraction of one half in $\delta$ follows the
-  convention that the FDA guidance on non-inferiority trials describes for cardiovascular trials
-  \citep{fda2016noninferiority}; we borrow it as a design choice, not as a value derived for this
-  setting. H3 and H4 are judged against $\delta$, not against zero.
-  \item \emph{The post-branch learning rates are tuned well enough.} The multipliers were chosen in
-  the pilot on a grid in steps of $\sqrt{2}$ and fixed for the confirmatory runs. The results depend
-  on them (Section~\ref{sec:rob-lr}), and whether a wider range or other seeds would change the
-  judgments was examined only in an exploration (Section~\ref{sec:rob-x1}).
-\end{itemize}
-
-\paragraph{What the design does not separate.}
-Rotating $H$ also kept the loss, and with it the residual term of the gradient statistics, larger
-than with $H$ fixed, so the design does not separate the curvature from the residual. With $H$
-fixed, we did not separate the residual from the sampling noise as the source of the movement of the
-basis. Section~\ref{sec:limitations} discusses these and the other limits.
-
-\subsection{Current state of the art}\label{sec:sota}
-The evidence on whether the refresh is needed points in different directions. Over whole training
-runs, SOAP degrades much more gracefully than Shampoo when refreshes become rarer
-\citep{vyas2025soap}, and for a vision transformer trained with eigenvalue-corrected Shampoo, an
-eigenbasis computed at the start of training still beat AdamW \citep{eschenhagen2025purifying}. In
-contrast, early instabilities of SOAP in large-batch pretraining of language models disappeared only
-when the basis was refreshed at every step with the current gradient \citep{khona2026soap}; for
-physics-informed networks, freezing the basis left the final loss orders of magnitude higher
-\citep{wang2026ssesoap}; and for Shampoo, stale preconditioners save computation but degrade
-performance and can cause numerical instability \citep{nam2026foam}.
-
-These studies differ in task, optimizer and scale, and they compare separate runs with different
-schedules or update rules, so they do not isolate what makes the refresh worth its cost. Such
-comparisons also depend on how the learning rate is set: for the Kronecker-preconditioned optimizer
-Mousse, two placements of the refreshes exchanged rank as the learning rate rose
-\citep{wang2026refresh}, and changing the search space of the hyperparameters can overturn the
-ranking of optimizers \citep{choi2019empirical}. We are not aware of a study that branches SOAP from
-identical optimizer states to measure what stopping the refresh at a given point costs, or that
-manipulates what drives the change in the gradient statistics. Section~\ref{sec:related} discusses
-these and other related works in more detail.
+\subsection{Thesis organization}\label{sec:organization}
+Section~\ref{sec:background} describes SOAP's refresh and what moves the basis in linear regression.
+Section~\ref{sec:method} describes the tasks, the arms, the metric, the tolerance and the decision
+rules, all fixed in the preregistration, and Section~\ref{sec:results} reports the preregistered
+results. Section~\ref{sec:robust} reports analyses that are not confirmatory and shows how the
+results depend on the analysis choices. Section~\ref{sec:related} discusses related work;
+Section~\ref{sec:discussion} discusses the answer to the question, what the experiments do not show
+and what follows for evaluating refresh schedules; Section~\ref{sec:limitations} states the
+limitations; and Section~\ref{sec:conclusion} concludes. Appendix~\ref{app:prereg} describes the
+preregistration and the deviations from it, Appendix~\ref{app:h2} reports the other preregistered
+test, Appendix~\ref{app:numbers} gives the full numbers, Appendix~\ref{app:x1} reports the
+exploration of the range of multipliers and of new seeds, and Appendix~\ref{app:repro} gives the
+information needed to reproduce the study.
