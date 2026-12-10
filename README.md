@@ -35,9 +35,10 @@ the report.
 
 Requirements: Python 3.10, PyTorch 2.14.1 (CPU build), NumPy 2.2.6, Matplotlib (figures only), a TeX distribution
 with `latexmk` (report only). Install them with `pip install numpy==2.2.6 matplotlib==3.10.9` and `pip install
-torch==2.14.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu`. The exact environment of the runs is in
-[`REPLICATION.md`](REPLICATION.md). The clone downloads about 190 MB and takes about 800 MB of disk space. The
-`--deviation` option is needed because the runs were made at commits of the private research repository (see below).
+torch==2.14.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu` (on macOS: `pip install torch==2.14.1`).
+The exact environment of the runs is in [`REPLICATION.md`](REPLICATION.md). The clone downloads about 190 MB and
+takes about 800 MB of disk space. The `--deviation` option is needed because the runs were made at commits of the
+private research repository (see below).
 
 ```
 git clone https://github.com/IsseiHasegawa/soap-refresh-independent-study.git
@@ -101,5 +102,7 @@ fresh clone and checked the repository. The agents reported findings and changed
 
 The working documents of the project (plans, the preregistration document, the decision log, the records of the
 reviews) are kept in the project's private research repository and are not part of this repository. Comments in the
-code that cite `docs/` refer to them. Because the analysis scripts check that the runs were made at commits of that
-repository, two steps of the replication need an option or cannot be repeated here; `REPLICATION.md` says which.
+code that cite `docs/` refer to them. The folders of runs that were made during the reviews and are not used in the
+report (`results/regression_pilot/09_*` to `12_*` and `results/regression_r2_review2_repro/`) are also kept only
+there. Because the analysis scripts check that the runs were made at commits of that repository, two steps of the
+replication need an option or cannot be repeated here; `REPLICATION.md` says which.
