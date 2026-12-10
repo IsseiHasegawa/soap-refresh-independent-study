@@ -12,11 +12,11 @@ these judgments is sensitive to the choice of the post-branch learning rate; at 
 did so in three of five pairs. With $H$ fixed, the cost stayed below the tolerance at every branch
 point of the primary task, and at the two later branch points stopping the refresh lowered the loss
 area (a comparison with zero that the preregistration reports without a judgment). A further
-preregistered hypothesis, that freezing Adam's second moment as well would be costly, was refuted.
-In this regression, whether the refresh pays off depended on whether the curvature moved; because
-rotating $H$ also kept the residual term of the gradient statistics large, the design does not
-separate the curvature from the residual, and we did not separate the residual from sampling noise.
-Why rotation made stopping the refresh costly remains open: in the primary task at the primary
-speed, neither the refreshed nor the frozen basis left the rotating covariance better conditioned
-than it is without preconditioning. Without retuning the learning rate, the sign of the cost changed
-with the branch point.
+preregistered hypothesis, that freezing Adam's second moment as well would be costly, was refuted in
+the primary task. In this regression, whether the refresh pays off depended on whether the curvature
+moved; because rotating $H$ also kept the residual term of the gradient statistics large, the design
+does not separate the curvature from the residual, and we did not separate the residual from
+sampling noise. Why rotation made stopping the refresh costly remains open: in the primary task at
+the primary speed, neither the refreshed nor the frozen basis left the rotating covariance better
+conditioned than it is without preconditioning. Without retuning the learning rate, the sign of the
+cost changed with the branch point (a secondary quantity that was not judged).

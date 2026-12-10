@@ -65,11 +65,12 @@ the confirmatory results were known.
 \paragraph{Reviews.}
 Independent reviews took place before the pilot that fixed the multipliers, after the
 preregistration was written and before the confirmatory runs, after the results, before the
-exploration X1, before a further exploration that we then decided not to run, and on this report.
-Each review was done by two language-model agents working separately: one received only the
-repository and the review procedure, without the history or the stated purpose of the study; the
-other knew the whole history. They raised points and checked them by rerunning code, without
-changing anything.
+exploration X1, before a further exploration that we then decided not to run, and on this report,
+the last time in a final check before submission. Each review was done by two language-model agents
+working separately: one received only the repository and the review procedure, without the history
+or the stated purpose of the study; the other knew the whole history. The final check added a third
+agent, which re-ran the documented steps in a fresh clone of the repository and checked its
+contents. They raised points and checked them by rerunning code, without changing anything.
 
 \section{The Other Preregistered Test: Freezing the Scale Adaptation}\label{app:h2}
 The preregistration also contained an arm C. It freezes the basis as arm B does and, in addition,
@@ -241,16 +242,17 @@ seeds.
 \FloatBarrier
 \section{Reproducibility}\label{app:repro}
 \paragraph{Code and records.}
-The repository of this study contains the code, the configuration fixed from the pilot, the records
-of the runs and the outputs of the analysis. Each job records its settings, seed and status, and
-each session of runs records its commit and environment; no record was deleted. The official SOAP
-implementation is included verbatim at commit \texttt{a1e5535}, and a test fails if its SHA-256
-changes. The modified arms subclass it. Acceptance tests check, among other things, that with no
-intervention the subclass gives the same weights and optimizer state as the official implementation,
-bit for bit; that a run restored from a checkpoint equals the uninterrupted run; that all arms see
-the same data in the same order; that each arm changes only what it should; and that the gradient
-second moment of the task matches Equation~(\ref{eq:moment}). The figures and tables of this paper
-are produced by scripts from the records.
+The repository of this study, \url{https://github.com/IsseiHasegawa/soap-refresh-independent-study},
+contains the code, the configuration fixed from the pilot, the records of the runs and the outputs
+of the analysis. Each job records its settings, seed and status, and each session of runs records
+its commit and environment; no record was deleted. The official SOAP implementation is included
+verbatim at commit \texttt{a1e5535}, and a test fails if its SHA-256 changes. The modified arms
+subclass it. Acceptance tests check, among other things, that with no intervention the subclass
+gives the same weights and optimizer state as the official implementation, bit for bit; that a run
+restored from a checkpoint equals the uninterrupted run; that all arms see the same data in the same
+order; that each arm changes only what it should; and that the gradient second moment of the task
+matches Equation~(\ref{eq:moment}). The figures and tables of this paper are produced by scripts
+from the records.
 
 \paragraph{Environment and compute.}
 All runs were made on CPU, in a Linux virtual machine (aarch64, 4 cores), with Python 3.10.12,

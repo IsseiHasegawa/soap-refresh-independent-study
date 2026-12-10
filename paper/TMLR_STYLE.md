@@ -13,7 +13,7 @@ template; they are not edited. `TMLR_STYLE_LICENSE` is a copy of the `LICENSE` f
 | SHA-256 `fancyhdr.sty` | `3d2922548e0e5f1a6c5676eda6ebb6dc20d7d305b4d8c2be5f1c833fb1084e6d` |
 | SHA-256 `math_commands.tex` | `90473c4d0542070db244cea73ef962d6cddc5b2a746757e6a40ddf5fdfb90ba9` |
 | SHA-256 `TMLR_STYLE_LICENSE` | `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4` |
-| License | Apache License 2.0 |
+| License | Apache License 2.0 (the template repository); `fancyhdr.sty` states the LaTeX Project Public License 1.3 or later |
 
 The template's `main.tex` (explanatory text and examples) and `main.bib` were not copied. The `main.tex` of this
 folder follows the preamble and the closing sections of the template.

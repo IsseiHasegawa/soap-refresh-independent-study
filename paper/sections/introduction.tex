@@ -68,8 +68,11 @@ tolerances, tests and the number of seeds were preregistered before the confirma
   \label{fig:design}
 \end{figure}
 
-We make two contributions: an answer to this question from preregistered tests, and a protocol for
-comparing refresh schedules. The answer rests on the following findings.
+This study contributes an answer to this question, based on preregistered tests, and suggests a
+protocol for comparing refresh schedules. The answer rests on the first two of the following
+findings; the third limits what it says about the mechanism, and the fourth, which is not
+confirmatory, shows why the post-branch learning rates were tuned. Section~\ref{sec:terms} defines
+the terms used here.
 \begin{itemize}
   \item At the primary rotation speed, chosen in the pilot as the one with the largest effect, the
   cost of stopping the refresh rises, relative to fixed curvature, by more than the tolerance at
@@ -96,8 +99,8 @@ moved, although the design does not separate the curvature from the residual
 (Section~\ref{sec:scope}). The preregistration contained one more hypothesis, H2: that freezing
 Adam's second moment as well as the basis would cost after the branch point. It was refuted at all
 three branch points of the primary task, since freezing the second moment lowered $M$ instead
-(Appendix~\ref{app:h2}). The protocol is to branch from identical optimizer states, tune the
-learning rate of each arm, and include a positive control (Section~\ref{sec:implications}).
+(Appendix~\ref{app:h2}). The protocol that we suggest is to branch from identical optimizer states,
+tune the learning rate of each arm, and include a positive control (Section~\ref{sec:implications}).
 
 \subsection{Scope and assumptions}\label{sec:scope}
 \paragraph{Scope.}
@@ -137,7 +140,7 @@ basis. Section~\ref{sec:limitations} discusses these and the other limits.
 
 \subsection{Key terminology}\label{sec:terms}
 We use the following terms throughout the paper; Sections~\ref{sec:background} and~\ref{sec:method}
-give their formal definitions.
+give the details.
 \begin{description}
   \item[Gradient statistics and factors.] The outer products of minibatch gradients. SOAP keeps
   their exponential moving averages, the two Shampoo factors, and computes its basis from them. In
@@ -169,8 +172,9 @@ give their formal definitions.
   (Section~\ref{sec:arms}).
   \item[Pilot.] Runs on seeds that the confirmatory runs do not use, in which we chose the base
   learning rate, the rotation speeds, the post-branch multipliers and the tolerances.
-  \item[Primary and secondary.] S1 is the primary task and S2 the secondary one. The primary speed
-  of rotation is the speed at which the rotation effect was largest in the pilot. Where the
+  \item[Primary and secondary.] S1 and S2 are the two tasks, which differ in the eigenvalues of $H$
+  (Section~\ref{sec:tasks}); S1 is the primary task and S2 the secondary one. The primary speed of
+  rotation is the speed at which the rotation effect was largest in the pilot. Where the
   manipulation check failed at that speed in the pilot, we added a secondary speed: the fastest
   speed at which the check passed. Results in S2 or at the secondary speed are secondary results.
   \item[Manipulation check.] A test of whether, at the last call, the refreshed basis fits the
@@ -189,15 +193,17 @@ give their formal definitions.
   \item[Positive control.] A condition in which the effect should appear if the design can detect
   it. Rotating $H$ is our positive control: the result with $H$ fixed (H4) is interpreted only for
   pairs where rotating $H$ at the primary speed raised the cost by more than the tolerance (H3).
+  That H3 passed shows that the design can detect a cost of stopping the refresh, not why stopping
+  it costs (Section~\ref{sec:res-check}).
   \item[Sensitive judgment.] A judgment that changes when each arm is set to the best of its three
   post-branch multipliers, the registered one and its two neighbours on the grid. The
   preregistration requires such a claim to be weakened, and the tables mark it.
-  \item[Confirmatory.] The results of Section~\ref{sec:results}: judgments made with the decision
-  rules fixed in the preregistration, on \NSeeds{} seeds that were not used in the pilot. The
-  analyses of Section~\ref{sec:robust} are not confirmatory, and we do not use them for claims.
+  \item[Confirmatory.] The judgments of Section~\ref{sec:results}, made with the decision rules
+  fixed in the preregistration, on \NSeeds{} seeds that were not used in the pilot. The analyses of
+  Section~\ref{sec:robust} are not confirmatory, and we do not use them for claims.
 \end{description}
 
-\subsection{Thesis organization}\label{sec:organization}
+\subsection{Report organization}\label{sec:organization}
 Section~\ref{sec:background} describes SOAP's refresh and what moves the basis in linear regression.
 Section~\ref{sec:method} describes the tasks, the arms, the metric, the tolerance and the decision
 rules, all fixed in the preregistration, and Section~\ref{sec:results} reports the preregistered

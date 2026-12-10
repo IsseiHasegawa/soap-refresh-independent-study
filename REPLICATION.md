@@ -85,8 +85,12 @@ cmp /tmp/extra_check/extra_numbers.json results/explore_extra_2026-12-02/extra_n
   checks, and the JSON file records them under `deviation`; `compare_r2_numbers.py` compares everything else with
   `results/regression_r2/R2_numbers.json` and should print `identical`. On another platform the last digits of
   floating-point results can differ; the script then reports how many numbers differ, by how much at most, and
-  whether every judgment, label and flag is the same.
-- The exploratory analysis X1 (`scripts/explore/x1_mult.py analyze`, Appendix D of the report) checks the same commits
+  whether every judgment, label and flag is the same. With another Python version, the last digits of some numbers
+  can differ: with Python 3.13, 523 numbers of `R2_numbers.json` differed by at most 2.1e-15 while every judgment,
+  label and flag was the same, and the two tests of `tests/test_r2_rules.py` that compare files byte for byte
+  (`test_manipulation_check_file_is_reproduced_from_the_r1_results`,
+  `test_planning_files_are_reproduced_from_the_r1_results`) failed.
+- The exploratory analysis X1 (`scripts/explore/x1_mult.py analyze a` and `analyze b`, Appendix D of the report) checks the same commits
   and has no override, so it cannot be re-run in this repository. Its outputs are in `results/explore_mult_2026-11-27/`,
   and level 2 rebuilds the tables and figures of the report from them.
 - `extra_r2.py` computes the numbers that the report added after its last independent review (2026-12-02;
@@ -149,8 +153,10 @@ the committed one. It prints `identical` or the number and size of the differenc
 `results/`, and exits with status 0 only if every job is identical. The time for `--all` is the sum of the
 recorded wall times of the original sessions (5,728 s with 4 processes).
 
-The original drivers refuse to start in this repository, because they check the commits of the research repository
-(and every job of R2/R3 is already recorded). Their commands, for reference (each call is resumable; see `--help`):
+Do not run the original drivers on the committed `results/`: every job of R2/R3 is already recorded, so they have
+nothing left to do, but a call such as `run_r2.py rot S1_w0.03` still appends a session to the committed `env.json`
+of its folder (only `01_static`, whose results are compressed, stops with "this folder is finished"). Their
+commands, for reference (each call is resumable; see `--help`):
 
 ```
 python3 scripts/regression/run_r2.py static
@@ -159,8 +165,7 @@ python3 scripts/regression/run_r2.py rot S1_w0.03           # and the other grou
 python3 scripts/regression/run_r2.py status
 ```
 
-`--smoke DIR` runs the same commands with the development seed 0 into another folder, without these checks, to try
-the drivers.
+`--smoke DIR` runs the same commands with the development seed 0 into another folder; use it to try the drivers.
 
 ## Seeds
 
@@ -181,7 +186,7 @@ On 2026-12-02, in a fresh clone of this repository (commit `03e6bf7`), in the en
 - `analyze_r2.py --out` without `--deviation` refused, as described above; with `--deviation`,
   `compare_r2_numbers.py` printed `identical`;
 - `extra_r2.py` reproduced `results/explore_extra_2026-12-02/extra_numbers.json` byte for byte;
-- `x1_mult.py analyze` refused, as described above;
+- `x1_mult.py analyze a` and `analyze b` refused, as described above;
 - `make_tables.py` and `make_figures.py` left `paper/` unchanged;
 - `latexmk -pdf main.tex` built the 22-page report without warnings;
 - `spot_check.py` re-ran the 13 jobs of seed 1000, and all 13 were identical to the committed records.
@@ -190,7 +195,14 @@ On 2026-12-02, in a fresh clone of this repository (commit `03e6bf7`), in the en
 run without `--deviation`, passed in the research repository, and the reviewers of the report re-ran the jobs of
 seeds 1000, 1090, 1093 and 1179 there; every job was identical to the committed records.
 
-On 2026-12-08, the introduction of the report was reorganized into six subsections (motivation, current state of the
-art, goals and contributions, scope and assumptions, key terminology, and thesis organization). Of the sources of
-the report, only `paper/sections/introduction.tex` changed, and `latexmk` built the report (25 pages) without
-warnings.
+After that check, the LaTeX sources were re-wrapped at about 100 characters per line (the text of the report did not
+change), and on 2026-12-08 the introduction of the report was reorganized into six subsections. Between `03e6bf7`
+and `3c214cf`, only `paper/main.pdf`, `paper/sections/*.tex` and this file changed.
+
+On 2026-12-09, a final check repeated the steps in a fresh clone of this repository at its commit `3c214cf`: the
+tests passed (58, one skipped; 42 s); `make_r2_config.py --check` passed; `analyze_r2.py` refused without
+`--deviation`, and with it `compare_r2_numbers.py` printed `identical`; `extra_r2.py` reproduced its output byte for
+byte; `x1_mult.py analyze a` and `analyze b` refused; `make_tables.py` and `make_figures.py` left `paper/`
+unchanged; `latexmk` built the report (25 pages) without warnings; and `spot_check.py` found the 13 jobs of seed
+1000, and with `--seeds 1000 1001 1002` the 39 jobs of these seeds, identical to the records. The corrections that
+followed this check changed only the documentation and the wording of the report.

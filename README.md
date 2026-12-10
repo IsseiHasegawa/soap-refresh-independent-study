@@ -33,9 +33,11 @@ the report.
 
 ## Quick start
 
-Requirements: Python 3.10, PyTorch 2.14.1 (CPU build), NumPy 2.2.6, Matplotlib (figures only), a TeX
-distribution with `latexmk` (report only). The exact environment of the runs is in [`REPLICATION.md`](REPLICATION.md).
-The `--deviation` option is needed because the runs were made at commits of the private research repository (see below).
+Requirements: Python 3.10, PyTorch 2.14.1 (CPU build), NumPy 2.2.6, Matplotlib (figures only), a TeX distribution
+with `latexmk` (report only). Install them with `pip install numpy==2.2.6 matplotlib==3.10.9` and `pip install
+torch==2.14.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu`. The exact environment of the runs is in
+[`REPLICATION.md`](REPLICATION.md). The clone downloads about 190 MB and takes about 800 MB of disk space. The
+`--deviation` option is needed because the runs were made at commits of the private research repository (see below).
 
 ```
 git clone https://github.com/IsseiHasegawa/soap-refresh-independent-study.git
@@ -77,7 +79,7 @@ of the report.
 | `results/regression_r2/` | The confirmatory experiments: R2 (H fixed, `01_static`) and R3 (H rotating, `02_rot_*` at the primary speeds, `03_rot2_*` at the secondary speeds). `R2_numbers.md` and `R2_numbers.json` are the output of the preregistered analysis; every number of the report comes from them |
 | `results/regression_r1/` | Pilot R1 (seeds 120-149), from which the learning rate, the post-branch multipliers and the tolerances were fixed |
 | `results/regression_pilot/` | Earlier pilot runs |
-| `results/explore_mult_2026-11-27/` | Exploration X1 (not confirmatory): wider multiplier ranges, and the registered design re-run on new seeds 200-379 |
+| `results/explore_mult_2026-11-27/` | Exploration X1 (not confirmatory): wider multiplier ranges, and the registered design re-run on new seeds 200-379. Its summaries (`*.md`) are written in Japanese; the tables and figures of the report are made from its `.json` files |
 | `results/explore_extra_2026-12-02/` | Descriptive numbers added to the report after its last review (`extra_numbers.md`, `.json`; no judgment) |
 | `results/design_checks/` | Outputs of the NumPy design checks |
 
@@ -92,7 +94,8 @@ divergence flags and a digest of the final parameters. Failed or excluded runs a
 Research decisions (questions, claims, scope) were made by Issei Hasegawa. An AI assistant (Claude, by Anthropic)
 wrote the code and the tests. The independent reviews described in Appendix A of the report were also done by AI
 agents: in each, one agent (a different model) received only the repository and the review procedure, and the other
-knew the whole history; they reported findings and changed nothing.
+knew the whole history. The final check before submission added a third agent, which re-ran the documented steps in a
+fresh clone and checked the repository. The agents reported findings and changed nothing.
 
 ## What this repository does not contain
 
