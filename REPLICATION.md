@@ -90,9 +90,9 @@ cmp /tmp/extra_check/extra_numbers.json results/explore_extra_2026-12-02/extra_n
   label and flag was the same, and the two tests of `tests/test_r2_rules.py` that compare files byte for byte
   (`test_manipulation_check_file_is_reproduced_from_the_r1_results`,
   `test_planning_files_are_reproduced_from_the_r1_results`) failed.
-- The exploratory analysis X1 (`scripts/explore/x1_mult.py analyze a` and `analyze b`, Appendix D of the report) checks the same commits
-  and has no override, so it cannot be re-run in this repository. Its outputs are in `results/explore_mult_2026-11-27/`,
-  and level 2 rebuilds the tables and figures of the report from them.
+- The exploratory analysis X1 (`scripts/explore/x1_mult.py analyze a` and `analyze b`, Appendix D of the report)
+  checks the same commits and has no override, so it cannot be re-run in this repository. Its outputs are in
+  `results/explore_mult_2026-11-27/`, and level 2 rebuilds the tables and figures of the report from them.
 - `extra_r2.py` computes the numbers that the report added after its last independent review (2026-12-02;
   descriptive, no judgment): log10 kappa of each basis at the last call and along the branch, Delta_BA under rotation
   itself, the share of the area behind M in the first calls after the branch point, the range of the post-branch
@@ -205,4 +205,4 @@ tests passed (58, one skipped; 42 s); `make_r2_config.py --check` passed; `analy
 byte; `x1_mult.py analyze a` and `analyze b` refused; `make_tables.py` and `make_figures.py` left `paper/`
 unchanged; `latexmk` built the report (25 pages) without warnings; and `spot_check.py` found the 13 jobs of seed
 1000, and with `--seeds 1000 1001 1002` the 39 jobs of these seeds, identical to the records. The corrections that
-followed this check changed only the documentation and the wording of the report.
+followed this check changed only the documentation, the wording of the report and the metadata of its PDF.
